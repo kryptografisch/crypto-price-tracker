@@ -11,6 +11,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
 import android.text.TextUtils;
+import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.HorizontalScrollView;
@@ -31,7 +32,9 @@ import java.util.Set;
 
 /** Price, ratio and chart of one coin, with a switch between the user's coins. */
 public final class MainActivity extends Activity {
-    private static final int BACKGROUND = Color.rgb(8, 11, 15);
+    static final String EXTRA_COIN_ID = "coin_id";
+
+    private static final int BACKGROUND =Color.rgb(8, 11, 15);
     private static final int SURFACE = Color.rgb(17, 22, 29);
     private static final int SURFACE_RAISED = Color.rgb(23, 29, 38);
     private static final int BORDER = Color.rgb(40, 48, 59);
@@ -95,6 +98,11 @@ public final class MainActivity extends Activity {
         chartClient = new ChartDataClient(new ResponseCache(new File(getCacheDir(), "charts"),
                 url -> HttpClient.get(url, 4_000, 7_000)));
         coinList = store.coins();
+        String requestedCoin = getIntent().getStringExtra(EXTRA_COIN_ID);
+        // Only when opened from a widget, not when Android recreates the screen.
+        if (savedInstanceState == null && requestedCoin != null) {
+            store.saveAppCoinId(requestedCoin);
+        }
         selectedCoin = coinList.resolve(store.appCoinId());
         currencyPreference = store.currencyPreference();
         if (currencyPreference == CurrencyPreference.USD) {
@@ -244,33 +252,39 @@ public final class MainActivity extends Activity {
         labelRow.addView(currencySelector);
         card.addView(labelRow);
 
-        priceText = text(getString(selectedCurrency == ChartCurrency.EUR
-                ? R.string.empty_eur : R.string.empty_usd), 43, TEXT_PRIMARY, Typeface.BOLD);
-        LinearLayout.LayoutParams priceParams = wrapWrap();
-        priceParams.topMargin = dp(9);
-        card.addView(priceText, priceParams);
-
-        changeText = text(getString(R.string.range_day) + "  —", 13,
-                TEXT_MUTED, Typeface.BOLD);
-        LinearLayout.LayoutParams changeParams = wrapWrap();
-        changeParams.topMargin = dp(5);
-        card.addView(changeText, changeParams);
-
-        ChartCurrency alternate = selectedCurrency == ChartCurrency.EUR
-                ? ChartCurrency.USD : ChartCurrency.EUR;
-        alternatePriceText = text(getString(R.string.empty_alternate_price, alternate.code),
-                11, TEXT_MUTED, Typeface.BOLD);
+        // Shrinks to fit, because prices of small coins have many digits.
+        priceText = text("", 43, TEXT_PRIMARY, Typeface.BOLD);
+        priceText.setMaxLines(1);
+        priceText.setAutoSizeTextTypeUniformWithConfiguration(
+                16, 43, 1, TypedValue.COMPLEX_UNIT_SP);
+        alternatePriceText = text("", 17, TEXT_MUTED, Typeface.BOLD);
         alternatePriceText.setVisibility(currencyPreference == CurrencyPreference.BOTH
                 ? View.VISIBLE : View.GONE);
-        LinearLayout.LayoutParams alternateParams = wrapWrap();
-        alternateParams.topMargin = dp(7);
-        card.addView(alternatePriceText, alternateParams);
+        card.addView(heroRow(priceText, dp(54), alternatePriceText), heroRowParams(9));
 
-        ratioText = text("", 11, TEXT_MUTED, Typeface.BOLD);
-        LinearLayout.LayoutParams ratioParams = wrapWrap();
-        ratioParams.topMargin = dp(7);
-        card.addView(ratioText, ratioParams);
+        changeText = text("", 13, TEXT_MUTED, Typeface.BOLD);
+        ratioText = text("", 13, TEXT_MUTED, Typeface.BOLD);
+        card.addView(heroRow(changeText, LinearLayout.LayoutParams.WRAP_CONTENT, ratioText),
+                heroRowParams(5));
         return card;
+    }
+
+    /** Main value on the left, related value at the right edge on the same baseline. */
+    private LinearLayout heroRow(TextView main, int mainHeight, TextView related) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.addView(main, new LinearLayout.LayoutParams(0, mainHeight, 1f));
+        LinearLayout.LayoutParams relatedParams = wrapWrap();
+        relatedParams.leftMargin = dp(12);
+        related.setMaxLines(1);
+        row.addView(related, relatedParams);
+        return row;
+    }
+
+    private LinearLayout.LayoutParams heroRowParams(int topMargin) {
+        LinearLayout.LayoutParams params = wrapMatch();
+        params.topMargin = dp(topMargin);
+        return params;
     }
 
     private LinearLayout selectorRow() {
@@ -591,7 +605,7 @@ public final class MainActivity extends Activity {
                 ? ChartCurrency.EUR : selectedCurrency;
         selectCurrency(target);
         try {
-            WidgetRenderer.renderAll(getApplicationContext(), false);
+            WidgetRenderer.renderAll(getApplicationContext());
         } catch (RuntimeException ignored) {
             // The preference is saved even if a launcher rejects an immediate redraw.
         }
@@ -742,8 +756,7 @@ public final class MainActivity extends Activity {
         boolean showsEur = selectedCurrency == ChartCurrency.EUR;
         ChartCurrency alternate = showsEur ? ChartCurrency.USD : ChartCurrency.EUR;
         priceText.setText(selectedCurrency.format(showsEur ? eur : usd));
-        alternatePriceText.setText(
-                alternate.code + "  " + alternate.format(showsEur ? usd : eur));
+        alternatePriceText.setText(alternate.format(showsEur ? usd : eur));
         if (Double.isNaN(change)) {
             changeText.setText(getString(R.string.range_day) + "  —");
             changeText.setTextColor(TEXT_MUTED);

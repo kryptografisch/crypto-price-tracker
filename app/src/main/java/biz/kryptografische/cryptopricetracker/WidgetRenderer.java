@@ -9,6 +9,7 @@ import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
+import android.util.TypedValue;
 import android.view.View;
 import android.widget.RemoteViews;
 
@@ -20,109 +21,112 @@ final class WidgetRenderer {
     private static final int POSITIVE = Color.rgb(69, 214, 128);
     private static final int NEGATIVE = Color.rgb(255, 94, 94);
     private static final int NEUTRAL = Color.rgb(183, 190, 200);
-    private static final int AGING = Color.rgb(247, 147, 26);
+    private static final int ACCENT = Color.rgb(247, 147, 26);
+    private static final int REFRESHING = Color.rgb(90, 99, 111);
     private static final long FRESH_AGE_MS = 20L * 60L * 1000L;
     private static final long AGING_AGE_MS = 60L * 60L * 1000L;
 
     private WidgetRenderer() {}
 
-    static void renderAll(Context context, boolean refreshing) {
+    static void renderAll(Context context) {
         AppWidgetManager manager = AppWidgetManager.getInstance(context);
         ComponentName component = new ComponentName(context, BitcoinWidgetProvider.class);
-        int[] ids = manager.getAppWidgetIds(component);
-        renderCached(context, manager, ids, refreshing);
+        renderCached(context, manager, manager.getAppWidgetIds(component), false);
     }
 
+    /** @param refreshing dims the refresh symbol until the next render */
     static void renderCached(Context context, AppWidgetManager manager,
                              int[] ids, boolean refreshing) {
         PriceStore store = new PriceStore(context);
         PriceSnapshot snapshot = store.snapshot();
-        Quote quote = snapshot.quote(Coin.BITCOIN.id);
-        CurrencyPreference currencyPreference = store.currencyPreference();
+        CoinList coins = store.coins();
+        CurrencyPreference preference = store.currencyPreference();
 
         for (int id : ids) {
+            Coin coin = coins.resolve(store.widgetCoinId(id));
             RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.bitcoin_widget);
-            setClickActions(context, views);
-            applyCurrencyVisibility(views, currencyPreference);
-
-            if (quote != null) {
-                double rate = snapshot.eurPerUsd;
-                int position = rangePosition(quote.usd, quote.highUsd, quote.lowUsd);
-
-                views.setTextViewText(R.id.price_eur, ChartCurrency.EUR.format(quote.usd * rate));
-                views.setTextViewText(R.id.price_usd, ChartCurrency.USD.format(quote.usd));
-                setChange(views, quote.changePercent);
-                views.setTextViewText(R.id.range_eur,
-                        formatRange(context, quote.highUsd * rate, quote.lowUsd * rate));
-                views.setTextViewText(R.id.range_usd,
-                        formatRange(context, quote.highUsd, quote.lowUsd));
-                views.setImageViewBitmap(R.id.range_eur_meter,
-                        createRangeMeter(context, position, false));
-                views.setImageViewBitmap(R.id.range_usd_meter,
-                        createRangeMeter(context, position, true));
-                // Keep the last successful update time visible during refreshes.
-                // Some launchers otherwise retain the temporary ellipsis indefinitely.
-                views.setTextViewText(R.id.status, formatTime(quote.updatedAt));
-                setFreshness(views, quote.updatedAt);
-            } else {
-                views.setTextViewText(R.id.price_eur, context.getString(R.string.empty_eur));
-                views.setTextViewText(R.id.price_usd, context.getString(R.string.empty_usd));
-                views.setTextViewText(R.id.change_24h, "");
-                views.setTextViewText(R.id.trend_marker, "•");
-                views.setTextColor(R.id.trend_marker, NEUTRAL);
-                views.setTextViewText(R.id.range_eur,
-                        context.getString(R.string.widget_range_empty));
-                views.setTextViewText(R.id.range_usd,
-                        context.getString(R.string.widget_range_empty));
-                views.setImageViewBitmap(R.id.range_eur_meter,
-                        createRangeMeter(context, 0, false));
-                views.setImageViewBitmap(R.id.range_usd_meter,
-                        createRangeMeter(context, 0, true));
-                String errorDetail = store.lastError();
-                boolean hasError = errorDetail != null;
-                views.setTextViewText(R.id.status, hasError
-                        ? context.getString(R.string.widget_error_detail, errorDetail)
-                        : context.getString(R.string.updating_short));
-                views.setTextColor(R.id.freshness_dot, hasError ? NEGATIVE : NEUTRAL);
-            }
+            setClickActions(context, views, id, coin);
+            setCoin(views, coin);
+            setRatio(views, coins.ratioCoin(coin), snapshot);
+            setPrices(context, views, snapshot.quote(coin.id), snapshot.eurPerUsd, preference);
+            setStatus(context, views, snapshot.quote(coin.id), store.lastError());
+            views.setTextColor(R.id.refresh_symbol, refreshing ? REFRESHING : ACCENT);
             manager.updateAppWidget(id, views);
         }
     }
 
-    private static void applyCurrencyVisibility(RemoteViews views,
-                                                CurrencyPreference preference) {
-        views.setViewVisibility(R.id.price_eur,
-                preference == CurrencyPreference.USD ? View.GONE : View.VISIBLE);
-        views.setViewVisibility(R.id.range_eur_group,
-                preference == CurrencyPreference.USD ? View.GONE : View.VISIBLE);
-        views.setViewVisibility(R.id.price_usd,
-                preference == CurrencyPreference.EUR ? View.GONE : View.VISIBLE);
-        views.setViewVisibility(R.id.range_usd_group,
-                preference == CurrencyPreference.EUR ? View.GONE : View.VISIBLE);
+    private static void setCoin(RemoteViews views, Coin coin) {
+        String sign = coin.sign();
+        views.setTextViewText(R.id.coin_sign, sign);
+        views.setTextViewTextSize(R.id.coin_sign, TypedValue.COMPLEX_UNIT_SP,
+                sign.length() == 1 ? 25 : sign.length() <= 4 ? 14 : 10);
     }
 
-    private static void setClickActions(Context context, RemoteViews views) {
-        Intent refreshIntent = new Intent(context, BitcoinWidgetProvider.class)
-                .setAction(BitcoinWidgetProvider.ACTION_REFRESH);
-        PendingIntent refreshPendingIntent = PendingIntent.getBroadcast(
-                context,
-                100,
-                refreshIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
-        );
-        views.setOnClickPendingIntent(R.id.refresh_panel, refreshPendingIntent);
+    private static void setRatio(RemoteViews views, Coin ratioCoin, PriceSnapshot snapshot) {
+        views.setViewVisibility(R.id.ratio, ratioCoin == null ? View.GONE : View.VISIBLE);
+        if (ratioCoin != null) {
+            views.setTextViewText(R.id.ratio, ratioCoin.symbol + "/BTC "
+                    + Numbers.format(snapshot.btcRatio(ratioCoin.id), Locale.getDefault()));
+        }
+    }
+
+    /** USD is the main price unless the user wants to see EUR only. */
+    private static void setPrices(Context context, RemoteViews views, Quote quote,
+                                  double eurPerUsd, CurrencyPreference preference) {
+        boolean eurOnly = preference == CurrencyPreference.EUR;
+        ChartCurrency main = eurOnly ? ChartCurrency.EUR : ChartCurrency.USD;
+        double rate = eurOnly ? eurPerUsd : 1.0;
+        double usd = quote == null ? Double.NaN : quote.usd;
+        double high = quote == null ? Double.NaN : quote.highUsd;
+        double low = quote == null ? Double.NaN : quote.lowUsd;
+
+        views.setTextViewText(R.id.price_main, main.format(usd * rate));
+        views.setTextViewText(R.id.price_secondary, ChartCurrency.EUR.format(usd * eurPerUsd));
+        views.setViewVisibility(R.id.price_secondary,
+                preference == CurrencyPreference.BOTH ? View.VISIBLE : View.GONE);
+        views.setTextViewText(R.id.range, context.getString(R.string.widget_range,
+                formatCompact(high * rate), formatCompact(low * rate)));
+        views.setImageViewBitmap(R.id.range_meter,
+                createRangeMeter(context, rangePosition(usd, high, low)));
+        setChange(views, quote == null ? Double.NaN : quote.changePercent);
+    }
+
+    private static void setStatus(Context context, RemoteViews views, Quote quote,
+                                  String error) {
+        if (quote != null) {
+            views.setTextViewText(R.id.status, new SimpleDateFormat(
+                    "HH:mm", Locale.getDefault()).format(new Date(quote.updatedAt)));
+            views.setTextColor(R.id.freshness_dot, freshnessColor(quote.updatedAt));
+        } else {
+            views.setTextViewText(R.id.status, error != null
+                    ? context.getString(R.string.widget_error_detail, error)
+                    : context.getString(R.string.updating_short));
+            views.setTextColor(R.id.freshness_dot, error != null ? NEGATIVE : NEUTRAL);
+        }
+    }
+
+    private static void setClickActions(Context context, RemoteViews views, int widgetId,
+                                        Coin coin) {
+        views.setOnClickPendingIntent(R.id.refresh_panel,
+                broadcast(context, BitcoinWidgetProvider.ACTION_REFRESH, widgetId));
+        views.setOnClickPendingIntent(R.id.coin_panel,
+                broadcast(context, BitcoinWidgetProvider.ACTION_NEXT_COIN, widgetId));
 
         Intent appIntent = new Intent(context, MainActivity.class)
                 .setAction(Intent.ACTION_VIEW)
+                .putExtra(MainActivity.EXTRA_COIN_ID, coin.id)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-        PendingIntent appPendingIntent = PendingIntent.getActivity(
-                context,
-                101,
-                appIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
-        );
-        views.setOnClickPendingIntent(R.id.widget_root, appPendingIntent);
-        views.setOnClickPendingIntent(R.id.price_panel, appPendingIntent);
+        views.setOnClickPendingIntent(R.id.widget_root, PendingIntent.getActivity(
+                context, widgetId, appIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+    }
+
+    private static PendingIntent broadcast(Context context, String action, int widgetId) {
+        Intent intent = new Intent(context, BitcoinWidgetProvider.class)
+                .setAction(action)
+                .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId);
+        return PendingIntent.getBroadcast(context, widgetId, intent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
     private static void setChange(RemoteViews views, double change) {
@@ -144,7 +148,7 @@ final class WidgetRenderer {
         return (int) Math.round(Math.max(0.0, Math.min(1.0, position)) * 100.0);
     }
 
-    private static Bitmap createRangeMeter(Context context, int progress, boolean muted) {
+    private static Bitmap createRangeMeter(Context context, int progress) {
         float density = context.getResources().getDisplayMetrics().density;
         int width = Math.max(1, Math.round(102f * density));
         int height = Math.max(1, Math.round(5f * density));
@@ -159,42 +163,25 @@ final class WidgetRenderer {
         Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         paint.setStrokeCap(Paint.Cap.ROUND);
         paint.setStrokeWidth(Math.max(1f, density));
-        paint.setColor(muted ? Color.rgb(41, 49, 60) : Color.rgb(48, 57, 70));
+        paint.setColor(Color.rgb(48, 57, 70));
         canvas.drawLine(startX, centerY, endX, centerY, paint);
 
-        paint.setColor(muted ? Color.rgb(183, 110, 33) : Color.rgb(247, 147, 26));
+        paint.setColor(ACCENT);
         paint.setStrokeWidth(Math.max(1f, 1.4f * density));
         canvas.drawLine(startX, centerY, markerX, centerY, paint);
         canvas.drawCircle(markerX, centerY, dotRadius, paint);
         return bitmap;
     }
 
-    private static void setFreshness(RemoteViews views, long updatedAt) {
+    private static int freshnessColor(long updatedAt) {
         long age = Math.max(0L, System.currentTimeMillis() - updatedAt);
-        int color = age <= FRESH_AGE_MS ? POSITIVE : age <= AGING_AGE_MS ? AGING : NEGATIVE;
-        views.setTextViewText(R.id.freshness_dot, "•");
-        views.setTextColor(R.id.freshness_dot, color);
-    }
-
-    private static String formatRange(Context context, double high, double low) {
-        return context.getString(R.string.widget_range,
-                formatCompact(high), formatCompact(low));
+        return age <= FRESH_AGE_MS ? POSITIVE : age <= AGING_AGE_MS ? ACCENT : NEGATIVE;
     }
 
     private static String formatCompact(double value) {
-        if (!Double.isFinite(value)) {
-            return "—";
-        }
         if (value >= 1000.0) {
             return String.format(Locale.getDefault(), "%.1fk", value / 1000.0);
         }
-        return String.format(Locale.getDefault(), "%.0f", value);
-    }
-
-    private static String formatTime(long timestamp) {
-        if (timestamp <= 0L) {
-            return "—";
-        }
-        return new SimpleDateFormat("HH:mm", Locale.getDefault()).format(new Date(timestamp));
+        return Numbers.format(value, Locale.getDefault());
     }
 }

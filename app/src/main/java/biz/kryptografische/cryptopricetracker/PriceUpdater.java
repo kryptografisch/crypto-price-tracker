@@ -72,7 +72,7 @@ final class PriceUpdater {
 
     private static void renderSafely(Context context) {
         try {
-            WidgetRenderer.renderAll(context, false);
+            WidgetRenderer.renderAll(context);
         } catch (RuntimeException ignored) {
             // The fetched data remains cached even if a launcher rejects one render.
         }

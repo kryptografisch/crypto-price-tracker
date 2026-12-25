@@ -80,7 +80,7 @@ Nothing goes back upstream.
       remove PayPal link
 - [x] 3. Data layer: coin list, single request, EUR rate, ratio
 - [x] 4. App: coin switch, ratio, chart per coin, chart cache
-- [ ] 5. Widget: new layout, coin switching, refresh triggers
+- [x] 5. Widget: new layout, coin switching, refresh triggers
 - [ ] 6. Settings screen: coins and fetch interval
 - [ ] 7. Alerts and notifications
 

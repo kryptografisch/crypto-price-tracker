@@ -12,6 +12,7 @@ final class PriceStore {
     private static final String CURRENCY_PREFERENCE = "currency_preference";
 
     private static final String APP_COIN = "app_coin";
+    private static final String WIDGET_COIN_PREFIX = "widget_coin_";
 
     private final SharedPreferences prefs;
     private SharedPreferences.OnSharedPreferenceChangeListener listener;
@@ -51,6 +52,21 @@ final class PriceStore {
 
     void saveAppCoinId(String coinId) {
         prefs.edit().putString(APP_COIN, coinId).apply();
+    }
+
+    /** The coin a widget shows, or null for a new widget. */
+    String widgetCoinId(int widgetId) {
+        return prefs.getString(WIDGET_COIN_PREFIX + widgetId, null);
+    }
+
+    void saveWidgetCoinId(int widgetId, String coinId) {
+        prefs.edit().putString(WIDGET_COIN_PREFIX + widgetId, coinId).apply();
+    }
+
+    void forgetWidgets(int[] widgetIds) {
+        SharedPreferences.Editor editor = prefs.edit();
+        for (int id : widgetIds) editor.remove(WIDGET_COIN_PREFIX + id);
+        editor.apply();
     }
 
     /**

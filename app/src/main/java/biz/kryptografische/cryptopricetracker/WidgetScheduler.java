@@ -31,7 +31,7 @@ final class WidgetScheduler {
                 TimeUnit.MINUTES)
                 .setConstraints(constraints)
                 .setInputData(new Data.Builder()
-                        .putBoolean(PriceUpdateWorker.KEY_RETRY_ON_FAILURE, true)
+                        .putBoolean(PriceUpdateWorker.KEY_PERIODIC, true)
                         .build())
                 .build();
 
@@ -50,7 +50,6 @@ final class WidgetScheduler {
                 PriceUpdateWorker.class)
                 .setConstraints(constraints)
                 .setInputData(new Data.Builder()
-                        .putBoolean(PriceUpdateWorker.KEY_RETRY_ON_FAILURE, false)
                         .putBoolean(PriceUpdateWorker.KEY_FORCE, force)
                         .build())
                 .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)

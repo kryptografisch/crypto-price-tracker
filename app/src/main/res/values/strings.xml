@@ -1,15 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name" translatable="false">Crypto Price Tracker</string>
-    <string name="widget_description">Bitcoin price in EUR and USD without ads</string>
+    <string name="widget_description">Crypto prices in USD and EUR, without ads</string>
     <string name="empty_eur">€ —</string>
     <string name="empty_usd">$ —</string>
     <string name="refresh_symbol" translatable="false">↻</string>
     <string name="bitcoin_symbol" translatable="false">₿</string>
     <string name="updating_short" translatable="false">…</string>
     <string name="next_coin">Show next coin</string>
-    <string name="empty_alternate_price" translatable="false">%1$s  —</string>
-    <string name="error_short">Error</string>
+    <string name="refresh">Refresh prices</string>
     <string name="market_overview">MARKET OVERVIEW</string>
     <string name="market_badge">●  MARKET</string>
     <string name="public_market_data">Public market data  ·  no sign-in</string>
@@ -49,7 +48,6 @@
     <string name="widget_setup_progress">Crypto Price Tracker\n\nSetting up widget …</string>
     <string name="widget_setup_ready">Crypto Price Tracker\n\nWidget is ready.</string>
     <string name="widget_setup_offline">Crypto Price Tracker\n\nWidget added. The price will appear when connected.</string>
-    <string name="widget_range">24h  H %1$s  L %2$s</string>
-    <string name="widget_range_empty">24h  H —  L —</string>
+    <string name="widget_range">H %1$s  L %2$s</string>
     <string name="widget_error_detail">Err: %1$s</string>
 </resources>
