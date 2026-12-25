@@ -23,7 +23,6 @@ final class Coin {
     String sign() {
         switch (id) {
             case "bitcoin": return "₿";
-            case "litecoin": return "Ł";
             case "dogecoin": return "Ð";
             default: return symbol;
         }
@@ -40,7 +39,6 @@ final class Coin {
     int color() {
         switch (id) {
             case "bitcoin": return 0xFFF7931A;
-            case "litecoin": return 0xFF5B93E6;
             case "dogecoin": return 0xFFD1B23F;
             case "ethereum": return 0xFF8198EE;
             case "cardano": return 0xFF4C7DF0;

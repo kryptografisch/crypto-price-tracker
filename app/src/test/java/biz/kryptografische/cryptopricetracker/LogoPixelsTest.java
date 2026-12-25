@@ -2,6 +2,8 @@ package biz.kryptografische.cryptopricetracker;
 
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
@@ -51,6 +53,29 @@ public class LogoPixelsTest {
         assertEquals("white inside the logo", WHITE, pixels[at(10, 10)]);
         assertEquals("edge keeps the colour", 0x2060D0, pixels[at(5, 10)] & 0xFFFFFF);
         assertEquals("edge is half transparent", 127, pixels[at(5, 10)] >>> 24, 2);
+    }
+
+    @Test
+    public void whiteSquareWithTransparentEdgeIsRemoved() {
+        for (int logo : new int[]{BLACK, BLUE}) {
+            int[] pixels = square(WHITE, logo);
+            for (int i = 0; i < SIZE; i++) {
+                pixels[at(i, 0)] = 0;
+                pixels[at(0, i)] = 0x80FFFFFF;
+            }
+            assertTrue(LogoPixels.isSquare(pixels, SIZE, SIZE));
+
+            LogoPixels.adapt(pixels, SIZE, SIZE);
+
+            assertEquals(0, pixels[at(0, 10)]);
+            assertEquals(0, pixels[at(2, 2)]);
+            assertEquals(logo == BLACK ? WHITE : BLUE, pixels[at(10, 10)]);
+        }
+    }
+
+    @Test
+    public void logoOnTransparentIsNotSquare() {
+        assertFalse(LogoPixels.isSquare(square(0, BLUE), SIZE, SIZE));
     }
 
     @Test

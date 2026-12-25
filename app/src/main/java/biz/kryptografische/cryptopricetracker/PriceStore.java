@@ -13,7 +13,7 @@ final class PriceStore {
     private static final Object ALERTS_LOCK = new Object();
     private static final String SNAPSHOT = "snapshot";
     private static final String LOGOS_CHANGED = "logos_changed";
-    private static final String LOGO_ON_CIRCLE_PREFIX = "logo_on_circle_";
+    private static final String LOGO_BACKGROUND_PREFIX = "logo_background_";
     private static final String CURRENCY_PREFERENCE = "currency_preference";
 
     /** Android runs periodic work at most every 15 minutes. */
@@ -84,19 +84,17 @@ final class PriceStore {
         prefs.edit().putLong(LOGOS_CHANGED, now).apply();
     }
 
-    /** Whether the logo is shown on a white circle instead of a transparent background. */
-    boolean isLogoOnCircle(String coinId) {
-        return prefs.getBoolean(LOGO_ON_CIRCLE_PREFIX + coinId, false);
+    LogoBackground logoBackground(String coinId) {
+        return LogoBackground.fromStored(
+                prefs.getString(LOGO_BACKGROUND_PREFIX + coinId, null));
     }
 
-    void saveLogoOnCircle(String coinId, boolean onCircle) {
-        SharedPreferences.Editor editor = prefs.edit();
-        if (onCircle) {
-            editor.putBoolean(LOGO_ON_CIRCLE_PREFIX + coinId, true);
-        } else {
-            editor.remove(LOGO_ON_CIRCLE_PREFIX + coinId);
-        }
-        editor.apply();
+    void saveLogoBackground(String coinId, LogoBackground background) {
+        prefs.edit().putString(LOGO_BACKGROUND_PREFIX + coinId, background.name()).apply();
+    }
+
+    void forgetLogoBackground(String coinId) {
+        prefs.edit().remove(LOGO_BACKGROUND_PREFIX + coinId).apply();
     }
 
     /** The coin last shown in the app. */

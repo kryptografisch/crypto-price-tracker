@@ -8,6 +8,7 @@ import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.PorterDuff;
 import android.graphics.PorterDuffXfermode;
+import android.graphics.Rect;
 import android.graphics.RectF;
 import android.util.Log;
 
@@ -20,21 +21,26 @@ import java.nio.file.StandardCopyOption;
 import java.util.List;
 import java.util.Map;
 
-/** Logos of coins without a currency sign. Each one is downloaded once. */
+/** Images of coins. Logos of coins without a currency sign are downloaded once. */
 final class CoinLogos {
     private static final int SIZE_PX = 144;
 
     private CoinLogos() {}
 
     /**
-     * The logo as downloaded or on a white circle, as chosen in the settings. Null if the
-     * coin has its own sign or the logo has not been downloaded yet.
+     * The logo or currency sign on the background chosen in the settings. Null if the
+     * coin is shown as text: a sign without background, or a logo that has not been
+     * downloaded yet.
      */
     static Bitmap load(Context context, Coin coin) {
-        if (coin.hasSign()) return null;
+        LogoBackground background = new PriceStore(context).logoBackground(coin.id);
+        if (coin.hasSign()) {
+            return background == LogoBackground.NONE ? null : signOn(background, context, coin);
+        }
         Bitmap logo = BitmapFactory.decodeFile(file(context, coin).getPath());
-        if (logo == null || !new PriceStore(context).isLogoOnCircle(coin.id)) return logo;
-        return onCircle(logo);
+        if (logo == null) return null;
+        return background == LogoBackground.NONE
+                ? withoutBackground(logo) : logoOn(background, logo);
     }
 
     /**
@@ -68,20 +74,55 @@ final class CoinLogos {
         file(context, coin).delete();
     }
 
-    private static Bitmap onCircle(Bitmap logo) {
-        int size = logo.getWidth();
-        Bitmap result = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+    private static Bitmap withoutBackground(Bitmap logo) {
+        int[] pixels = pixels(logo);
+        LogoPixels.adapt(pixels, logo.getWidth(), logo.getHeight());
+        return Bitmap.createBitmap(pixels, logo.getWidth(), logo.getHeight(),
+                Bitmap.Config.ARGB_8888);
+    }
+
+    private static Bitmap logoOn(LogoBackground background, Bitmap logo) {
+        Bitmap result = Bitmap.createBitmap(SIZE_PX, SIZE_PX, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(result);
-        Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
-        paint.setColor(Color.WHITE);
-        // Slightly smaller, so that it does not show around round logos.
-        canvas.drawCircle(size / 2f, size / 2f, size / 2f - 2, paint);
-        if (Color.alpha(logo.getPixel(0, 0)) == 255) {
-            // A square image. This cuts off its corners.
+        Paint paint = drawBackground(canvas, background);
+        if (LogoPixels.isSquare(pixels(logo), logo.getWidth(), logo.getHeight())) {
+            // Cuts off the corners.
             paint.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.SRC_ATOP));
         }
-        canvas.drawBitmap(logo, null, new RectF(0, 0, size, size), paint);
+        canvas.drawBitmap(logo, null, new RectF(0, 0, SIZE_PX, SIZE_PX), paint);
         return result;
+    }
+
+    private static Bitmap signOn(LogoBackground background, Context context, Coin coin) {
+        Bitmap result = Bitmap.createBitmap(SIZE_PX, SIZE_PX, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(result);
+        Paint paint = drawBackground(canvas, background);
+        paint.setColor(coin.color());
+        paint.setTypeface(context.getResources().getFont(R.font.space_grotesk_bold));
+        paint.setTextSize(SIZE_PX * 0.7f);
+        paint.setTextAlign(Paint.Align.CENTER);
+        String sign = coin.sign();
+        Rect bounds = new Rect();
+        paint.getTextBounds(sign, 0, sign.length(), bounds);
+        canvas.drawText(sign, SIZE_PX / 2f, SIZE_PX / 2f - bounds.exactCenterY(), paint);
+        return result;
+    }
+
+    private static Paint drawBackground(Canvas canvas, LogoBackground background) {
+        Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+        paint.setColor(Color.WHITE);
+        // Slightly smaller, so that a circle does not show around round logos.
+        RectF area = new RectF(2, 2, SIZE_PX - 2, SIZE_PX - 2);
+        float radius = background == LogoBackground.CIRCLE ? SIZE_PX / 2f : SIZE_PX * 0.2f;
+        canvas.drawRoundRect(area, radius, radius, paint);
+        return paint;
+    }
+
+    private static int[] pixels(Bitmap logo) {
+        int width = logo.getWidth();
+        int[] pixels = new int[width * logo.getHeight()];
+        logo.getPixels(pixels, 0, width, 0, 0, width, logo.getHeight());
+        return pixels;
     }
 
     private static void save(File file, Bitmap logo) throws IOException {

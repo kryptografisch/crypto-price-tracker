@@ -116,36 +116,38 @@ public final class SettingsActivity extends Activity {
                     () -> {
                         saveCoins(store.coins().withRemoved(coin.id));
                         CoinLogos.delete(this, coin);
-                        store.saveLogoOnCircle(coin.id, false);
+                        store.forgetLogoBackground(coin.id);
                     });
             coinRows.addView(row);
         }
     }
 
-    /** Currency sign, or the logo, which changes its background when tapped. */
+    /** Logo or currency sign, which changes its background when tapped. */
     private void addLogo(LinearLayout row, Coin coin) {
-        LinearLayout.LayoutParams params =
-                new LinearLayout.LayoutParams(Ui.dp(this, 48), Ui.dp(this, 52));
-        // The space stays empty until the logo is downloaded.
+        View view;
         Bitmap logo = CoinLogos.load(this, coin);
         if (logo == null) {
+            // The space stays empty until the logo is downloaded.
             TextView sign = Ui.text(this, coin.hasSign() ? coin.sign() : "", 22,
                     coin.color(), Typeface.BOLD);
             sign.setGravity(Gravity.CENTER);
-            sign.setPadding(0, 0, Ui.dp(this, 12), 0);
-            row.addView(sign, params);
-            return;
+            view = sign;
+        } else {
+            ImageView image = new ImageView(this);
+            image.setImageBitmap(logo);
+            view = image;
         }
-        ImageView image = new ImageView(this);
-        image.setImageBitmap(logo);
-        image.setPadding(0, Ui.dp(this, 8), Ui.dp(this, 12), Ui.dp(this, 8));
-        image.setContentDescription(getString(R.string.change_logo, coin.name));
-        image.setOnClickListener(view -> {
-            store.saveLogoOnCircle(coin.id, !store.isLogoOnCircle(coin.id));
-            image.setImageBitmap(CoinLogos.load(this, coin));
-            WidgetRenderer.renderAll(this);
-        });
-        row.addView(image, params);
+        view.setPadding(0, Ui.dp(this, 8), Ui.dp(this, 12), Ui.dp(this, 8));
+        if (logo != null || coin.hasSign()) {
+            view.setContentDescription(getString(R.string.change_logo, coin.name));
+            view.setOnClickListener(tapped -> {
+                store.saveLogoBackground(coin.id, store.logoBackground(coin.id).next());
+                WidgetRenderer.renderAll(this);
+                // Not directly, because the view that was tapped is replaced.
+                handler.post(this::renderCoins);
+            });
+        }
+        row.addView(view, new LinearLayout.LayoutParams(Ui.dp(this, 48), Ui.dp(this, 52)));
     }
 
     private void saveCoins(CoinList coins) {

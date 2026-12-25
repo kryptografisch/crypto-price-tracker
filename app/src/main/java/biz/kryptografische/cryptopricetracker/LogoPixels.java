@@ -24,9 +24,32 @@ final class LogoPixels {
         }
     }
 
+    /** Whether the image fills its corners, unlike a round or freely shaped logo. */
+    static boolean isSquare(int[] pixels, int width, int height) {
+        for (int corner : corners(pixels, width, height)) {
+            if (alpha(corner) < 128) return false;
+        }
+        return true;
+    }
+
     private static boolean hasWhiteCorners(int[] pixels, int width, int height) {
-        return isWhite(pixels[0]) && isWhite(pixels[width - 1])
-                && isWhite(pixels[(height - 1) * width]) && isWhite(pixels[height * width - 1]);
+        for (int corner : corners(pixels, width, height)) {
+            if (lowest(corner) < WHITE) return false;
+        }
+        return isSquare(pixels, width, height);
+    }
+
+    /**
+     * Pixels near the corners. Not the outermost ones, because the edge of a square can be
+     * transparent. A circle that fills the image does not reach these pixels.
+     */
+    private static int[] corners(int[] pixels, int width, int height) {
+        int left = width / 10;
+        int right = width - 1 - left;
+        int top = height / 10 * width;
+        int bottom = (height - 1 - height / 10) * width;
+        return new int[]{pixels[top + left], pixels[top + right],
+                pixels[bottom + left], pixels[bottom + right]};
     }
 
     private static boolean isDarkGrey(int[] pixels, boolean ignoreWhite) {
@@ -114,14 +137,14 @@ final class LogoPixels {
                 if (alpha(other) == 255 && lowest(other) < lowest(strongest)) strongest = other;
             }
         }
-        // Partly transparent white, without any colour around it.
-        if (lowest(strongest) == 255) return pixel;
+        // Not white, so the lowest channel is below 255.
         int opacity = (255 - lowest(pixel)) * alpha(pixel) / (255 - lowest(strongest));
         return opacity << 24 | strongest & 0xFFFFFF;
     }
 
+    /** White or nearly invisible. */
     private static boolean isWhite(int pixel) {
-        return alpha(pixel) == 255 && lowest(pixel) >= WHITE;
+        return alpha(pixel) < 16 || lowest(pixel) >= WHITE;
     }
 
     private static boolean isGrey(int pixel) {

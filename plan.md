@@ -38,14 +38,15 @@ Nothing goes back upstream.
 - Coin switch next to the EUR/USD switch. The chart follows the selected coin.
 - The ratio is a line of text, without its own chart.
 - With only one currency, the 24h change and the ratio share the row of the price.
-- BTC, LTC and DOGE show their currency sign. All other coins show their CoinGecko
-  logo, or the ticker symbol until it is loaded. CoinGecko's Litecoin logo is grey,
-  so the sign is kept in blue.
+- BTC and DOGE show their currency sign. All other coins show their CoinGecko logo,
+  or the ticker symbol until it is loaded.
 - The logo address is part of the price response. Each logo is downloaded once
   (8-21 KB for the two checked), kept in the cache and never updated. Removing
   the coin deletes it, so adding the coin again gets the current logo.
-- Logos come as PNG or JPG, some on a white square. Tapping the logo in the coin
-  list switches between the image as it is (default) and a white circle.
+- Tapping the logo or sign in the coin list changes its background: none (default),
+  white circle, white square with rounded corners.
+- Logos come as PNG or JPG, some on a white square. Without a background, the app
+  removes that white and turns black and dark grey logos white.
 - Well-known coins have their own colour, all others a neutral one.
 
 ### Widget
