@@ -42,7 +42,7 @@ android {
 
 tasks.register('signReleaseApk', Exec) {
     group = 'build'
-    description = 'Builds and signs the release APK with apksigner 34 for F-Droid reproducibility.'
+    description = 'Builds and signs the release APK with apksigner 34.'
     dependsOn 'assembleRelease'
 
     doFirst {
@@ -52,7 +52,7 @@ tasks.register('signReleaseApk', Exec) {
 
         def apksigner = new File(android.sdkDirectory, 'build-tools/34.0.0/apksigner')
         if (!apksigner.canExecute()) {
-            throw new GradleException('Android SDK Build Tools 34.0.0 is required for reproducible signing')
+            throw new GradleException('Android SDK Build Tools 34.0.0 is required for signing')
         }
 
         def unsignedApk = layout.buildDirectory.file(

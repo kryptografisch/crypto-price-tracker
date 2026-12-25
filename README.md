@@ -9,6 +9,7 @@ account, no tracking.
 
 - App with price, 24-hour change and chart, in USD and EUR
 - Starts with BTC and LTC; any coin listed on CoinGecko can be added
+- Coin logos; tap one in the settings to change its background
 - Price ratio to BTC, for example LTC/BTC
 - Charts from 1 hour to all time
 - Home screen widget with price, ratio, 24-hour change and 24-hour high/low; tap
