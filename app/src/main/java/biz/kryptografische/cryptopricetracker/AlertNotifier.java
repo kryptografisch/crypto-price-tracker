@@ -50,11 +50,15 @@ final class AlertNotifier {
 
     /** For example "LTC/BTC above 0.00094". */
     static String describe(Context context, Alert alert) {
+        return context.getString(alert.above ? R.string.alert_above : R.string.alert_below,
+                alert.pair(), formatLimit(alert));
+    }
+
+    /** For example "$49,340" or "0.00094". */
+    static String formatLimit(Alert alert) {
         Locale locale = Locale.getDefault();
         String limit = Numbers.formatExact(alert.limit, locale);
-        return context.getString(alert.above ? R.string.alert_above : R.string.alert_below,
-                alert.pair(),
-                alert.inBtc ? limit : ChartCurrency.USD.withSymbol(limit, locale));
+        return alert.inBtc ? limit : ChartCurrency.USD.withSymbol(limit, locale);
     }
 
     /** For example "Now 0.0009412". */

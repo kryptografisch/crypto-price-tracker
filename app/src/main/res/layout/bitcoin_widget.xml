@@ -105,6 +105,21 @@
             android:textSize="12sp"
             android:textStyle="bold" />
 
+        <!-- Takes the place of the second price while an alert is reached. -->
+        <TextView
+            android:id="@+id/reached_compact"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:ellipsize="end"
+            android:fontFamily="@font/space_grotesk_bold"
+            android:fontFeatureSettings="tnum"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+
         <TextView
             android:id="@+id/ratio_compact"
             android:layout_width="match_parent"
@@ -133,7 +148,6 @@
             android:id="@+id/ratio"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="9dp"
             android:ellipsize="end"
             android:fontFamily="@font/space_grotesk_bold"
             android:fontFeatureSettings="tnum"
@@ -144,9 +158,24 @@
             android:textStyle="bold" />
 
         <TextView
+            android:id="@+id/reached"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:ellipsize="end"
+            android:fontFamily="@font/space_grotesk_bold"
+            android:fontFeatureSettings="tnum"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textSize="10sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+
+        <TextView
             android:id="@+id/range"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="7dp"
             android:ellipsize="end"
             android:fontFamily="@font/space_grotesk_bold"
             android:fontFeatureSettings="tnum"

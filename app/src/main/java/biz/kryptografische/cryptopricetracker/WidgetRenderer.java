@@ -9,6 +9,9 @@ import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
+import android.text.SpannableStringBuilder;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
 import android.util.TypedValue;
 import android.view.View;
 import android.widget.RemoteViews;
@@ -62,7 +65,7 @@ final class WidgetRenderer {
             // Narrow widgets do not show the time, so an old price is dimmed as well.
             boolean outdated = quote != null
                     && System.currentTimeMillis() - quote.updatedAt > AGING_AGE_MS;
-            Alert priceAlert = alerts.reached(coin.id, false, snapshot);
+            Alert priceAlert = outdated ? null : alerts.reached(coin.id, false, snapshot);
             views.setTextColor(R.id.price_main, refreshing || outdated ? DIMMED
                     : priceAlert == null ? Color.WHITE : alertColor(priceAlert));
 
@@ -80,7 +83,33 @@ final class WidgetRenderer {
                     ratioAlert == null ? Color.WHITE : alertColor(ratioAlert));
             views.setTextColor(R.id.ratio_compact,
                     ratioAlert == null ? SECONDARY : alertColor(ratioAlert));
+            setReachedLimits(views, priceAlert, ratioAlert, showDetails);
             manager.updateAppWidget(id, views);
+        }
+    }
+
+    /**
+     * Shows the limits that were reached, for example "▲ $49,340". A narrow widget has
+     * no height left for another line, so there they replace the second price.
+     */
+    private static void setReachedLimits(RemoteViews views, Alert priceAlert, Alert ratioAlert,
+                                         boolean showDetails) {
+        SpannableStringBuilder limits = new SpannableStringBuilder();
+        for (Alert alert : new Alert[]{priceAlert, ratioAlert}) {
+            if (alert == null) continue;
+            if (limits.length() > 0) limits.append("  ");
+            limits.append((alert.above ? "▲ " : "▼ ") + AlertNotifier.formatLimit(alert),
+                    new ForegroundColorSpan(alertColor(alert)),
+                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        }
+        boolean reached = limits.length() > 0;
+        views.setTextViewText(R.id.reached, limits);
+        views.setTextViewText(R.id.reached_compact, limits);
+        views.setViewVisibility(R.id.reached, reached ? View.VISIBLE : View.GONE);
+        views.setViewVisibility(R.id.reached_compact,
+                reached && !showDetails ? View.VISIBLE : View.GONE);
+        if (reached && !showDetails) {
+            views.setViewVisibility(R.id.price_secondary, View.GONE);
         }
     }
 

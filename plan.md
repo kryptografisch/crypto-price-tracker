@@ -84,6 +84,9 @@ Nothing goes back upstream.
 - Alerts have their own screen, opened from the settings. Its last row adds one.
 - While a limit is reached, the widget shows the price or ratio in green (above)
   or red (below). If several are reached, the closest limit decides.
+- The widget also shows the reached limit. In narrow widgets it replaces the
+  second price, because there is no height for another line.
+- Reached alerts stay in the list and notify again at the next crossing.
 - Without a widget, background updates run only while there are alerts and
   notifications are allowed.
 
