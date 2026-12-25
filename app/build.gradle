@@ -9,7 +9,7 @@ if (signingPropertiesFile.exists()) {
 }
 
 android {
-    namespace 'dev.steamy.bitcointicker'
+    namespace 'biz.kryptografische.cryptopricetracker'
     compileSdk 35
 
     defaultConfig {

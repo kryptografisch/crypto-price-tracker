@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
-    android:configure="dev.steamy.bitcointicker.WidgetSetupActivity"
+    android:configure="biz.kryptografische.cryptopricetracker.WidgetSetupActivity"
     android:description="@string/widget_description"
     android:initialLayout="@layout/bitcoin_widget"
     android:minWidth="250dp"
