@@ -46,22 +46,21 @@ final class Alert {
         return coin.usd / bitcoin.usd;
     }
 
-    /** Null if the value is not known. */
-    private Boolean isReached(PriceSnapshot snapshot) {
+    /** False as well if the value is not known. */
+    boolean isReached(PriceSnapshot snapshot) {
         double value = value(snapshot);
-        if (Double.isNaN(value)) return null;
         return above ? value >= limit : value <= limit;
     }
 
     /** Whether the limit has been crossed since the last check. */
     boolean isCrossed(PriceSnapshot snapshot) {
-        return Boolean.FALSE.equals(reached) && Boolean.TRUE.equals(isReached(snapshot));
+        return Boolean.FALSE.equals(reached) && isReached(snapshot);
     }
 
     /** Remembers the current state, so that each crossing is reported only once. */
     Alert checked(PriceSnapshot snapshot) {
-        Boolean now = isReached(snapshot);
-        return now == null ? this : new Alert(coinId, symbol, inBtc, above, limit, now);
+        if (Double.isNaN(value(snapshot))) return this;
+        return new Alert(coinId, symbol, inBtc, above, limit, isReached(snapshot));
     }
 
     static Alert fromJson(JSONObject item) throws JSONException {

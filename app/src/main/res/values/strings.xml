@@ -57,7 +57,9 @@
     <string name="alert_reached">%1$s · limit reached</string>
     <string name="alert_choice_above">Above</string>
     <string name="alert_choice_below">Below</string>
-    <string name="alert_limit_hint">Limit, for example %1$s</string>
+    <string name="alerts_title">Alerts</string>
+    <string name="alerts_count">Active alerts: %1$d</string>
+    <string name="alerts_add">Add an alert</string>
     <string name="alert_invalid">Enter a number above zero</string>
     <string name="alert_add">Add</string>
     <string-array name="interval_labels">

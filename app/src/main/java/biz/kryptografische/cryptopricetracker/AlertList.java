@@ -70,6 +70,24 @@ final class AlertList {
         return result;
     }
 
+    /**
+     * The alert whose limit the USD price or BTC ratio of a coin has reached. If there
+     * are several, the one with the closest limit. Null if there is none.
+     */
+    Alert reached(String coinId, boolean inBtc, PriceSnapshot snapshot) {
+        Alert closest = null;
+        for (Alert alert : alerts) {
+            if (!alert.coinId.equals(coinId) || alert.inBtc != inBtc
+                    || !alert.isReached(snapshot)) continue;
+            double value = alert.value(snapshot);
+            if (closest == null
+                    || Math.abs(alert.limit - value) < Math.abs(closest.limit - value)) {
+                closest = alert;
+            }
+        }
+        return closest;
+    }
+
     AlertList checked(PriceSnapshot snapshot) {
         List<Alert> result = new ArrayList<>();
         for (Alert alert : alerts) result.add(alert.checked(snapshot));

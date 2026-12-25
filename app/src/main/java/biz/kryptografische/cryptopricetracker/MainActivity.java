@@ -41,8 +41,8 @@ public final class MainActivity extends Activity {
     private static final int TEXT_MUTED = Ui.TEXT_MUTED;
     private static final int FOOTER_TEXT = Color.rgb(172, 182, 195);
     private static final int BITCOIN = Ui.ACCENT;
-    private static final int GREEN = Color.rgb(64, 201, 137);
-    private static final int RED = Color.rgb(244, 99, 109);
+    private static final int GREEN = Ui.GREEN;
+    private static final int RED = Ui.RED;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private static final ChartRange[] PRESET_RANGES = {ChartRange.HOUR, ChartRange.DAY,
@@ -574,7 +574,7 @@ public final class MainActivity extends Activity {
                 Ui.blend(color, BACKGROUND, 0.15f), Color.rgb(18, 22, 29), 22));
         chartView.setCoinColor(color);
         for (Map.Entry<String, TextView> entry : coinButtons.entrySet()) {
-            Ui.styleCoinChoice(entry.getValue(),
+            Ui.styleChoice(entry.getValue(),
                     entry.getKey().equals(selectedCoin.id), color);
         }
     }
@@ -599,7 +599,9 @@ public final class MainActivity extends Activity {
     private void updateCurrencyButtons() {
         for (ChartCurrency currency : ChartCurrency.values()) {
             TextView button = currencyButtons.get(currency);
-            if (button != null) Ui.styleChoice(button, currency == selectedCurrency);
+            if (button != null) {
+                Ui.styleChoice(button, currency == selectedCurrency, Ui.ACCENT);
+            }
         }
     }
 

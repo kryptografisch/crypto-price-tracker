@@ -23,6 +23,8 @@ final class WidgetRenderer {
     private static final int NEUTRAL = Color.rgb(183, 190, 200);
     private static final int ACCENT = Color.rgb(247, 147, 26);
     private static final int DIMMED = Color.rgb(120, 129, 141);
+    /** Same as in the layout. */
+    private static final int SECONDARY = Color.rgb(166, 175, 186);
     private static final int DETAILS_MIN_WIDTH_DP = 280;
     private static final int STATUS_MIN_WIDTH_DP = 325;
     private static final long FRESH_AGE_MS = 20L * 60L * 1000L;
@@ -33,7 +35,11 @@ final class WidgetRenderer {
     static void renderAll(Context context) {
         AppWidgetManager manager = AppWidgetManager.getInstance(context);
         ComponentName component = new ComponentName(context, BitcoinWidgetProvider.class);
-        renderCached(context, manager, manager.getAppWidgetIds(component), false);
+        try {
+            renderCached(context, manager, manager.getAppWidgetIds(component), false);
+        } catch (RuntimeException ignored) {
+            // Data and settings are already saved, even if a launcher rejects one render.
+        }
     }
 
     /** @param refreshing dims the price until the next render */
@@ -42,6 +48,7 @@ final class WidgetRenderer {
         PriceStore store = new PriceStore(context);
         PriceSnapshot snapshot = store.snapshot();
         CoinList coins = store.coins();
+        AlertList alerts = store.alerts();
         CurrencyPreference preference = store.currencyPreference();
 
         for (int id : ids) {
@@ -55,7 +62,9 @@ final class WidgetRenderer {
             // Narrow widgets do not show the time, so an old price is dimmed as well.
             boolean outdated = quote != null
                     && System.currentTimeMillis() - quote.updatedAt > AGING_AGE_MS;
-            views.setTextColor(R.id.price_main, refreshing || outdated ? DIMMED : Color.WHITE);
+            Alert priceAlert = alerts.reached(coin.id, false, snapshot);
+            views.setTextColor(R.id.price_main, refreshing || outdated ? DIMMED
+                    : priceAlert == null ? Color.WHITE : alertColor(priceAlert));
 
             int width = manager.getAppWidgetOptions(id).getInt(
                     AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0);
@@ -63,9 +72,20 @@ final class WidgetRenderer {
             boolean showStatus = width == 0 || width >= STATUS_MIN_WIDTH_DP;
             views.setViewVisibility(R.id.details, showDetails ? View.VISIBLE : View.GONE);
             views.setViewVisibility(R.id.status_panel, showStatus ? View.VISIBLE : View.GONE);
-            setRatio(views, coins.ratioCoin(coin), snapshot, showDetails);
+            Coin ratioCoin = coins.ratioCoin(coin);
+            setRatio(views, ratioCoin, snapshot, showDetails);
+            Alert ratioAlert = ratioCoin == null || outdated ? null
+                    : alerts.reached(ratioCoin.id, true, snapshot);
+            views.setTextColor(R.id.ratio,
+                    ratioAlert == null ? Color.WHITE : alertColor(ratioAlert));
+            views.setTextColor(R.id.ratio_compact,
+                    ratioAlert == null ? SECONDARY : alertColor(ratioAlert));
             manager.updateAppWidget(id, views);
         }
+    }
+
+    private static int alertColor(Alert reached) {
+        return reached.above ? POSITIVE : NEGATIVE;
     }
 
     private static void setCoin(RemoteViews views, Coin coin) {

@@ -33,7 +33,7 @@ final class PriceUpdater {
             PriceSnapshot previous = store.snapshot();
             long now = System.currentTimeMillis();
             if (!force && previous.isFresh(coins, now, MIN_REFRESH_AGE_MS)) {
-                renderSafely(context);
+                WidgetRenderer.renderAll(context);
                 return true;
             }
             request = new FutureTask<>(
@@ -41,7 +41,7 @@ final class PriceUpdater {
             new Thread(request, "price-http").start();
             PriceSnapshot updated = request.get(TOTAL_TIMEOUT_SECONDS, TimeUnit.SECONDS);
             store.saveSnapshot(updated);
-            renderSafely(context);
+            WidgetRenderer.renderAll(context);
             AlertNotifier.check(context, updated);
             return true;
         } catch (TimeoutException error) {
@@ -69,15 +69,7 @@ final class PriceUpdater {
 
     private static void saveError(Context context, String errorName) {
         new PriceStore(context).saveError(errorName);
-        renderSafely(context);
-    }
-
-    private static void renderSafely(Context context) {
-        try {
-            WidgetRenderer.renderAll(context);
-        } catch (RuntimeException ignored) {
-            // The fetched data remains cached even if a launcher rejects one render.
-        }
+        WidgetRenderer.renderAll(context);
     }
 
     private static String get(String url) throws Exception {

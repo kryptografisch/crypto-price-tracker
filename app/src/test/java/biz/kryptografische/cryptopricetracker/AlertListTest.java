@@ -105,6 +105,18 @@ public class AlertListTest {
     }
 
     @Test
+    public void findsTheClosestReachedAlertOfTheSameValue() {
+        PriceSnapshot snapshot = prices(quote(100_000, 1), quote(95, 1));
+        alerts = alerts.withAdded(usd(true, 50)).withAdded(usd(false, 100))
+                .withAdded(usd(true, 96)).withAdded(btc(false, 0.0001));
+
+        assertEquals(100, alerts.reached("litecoin", false, snapshot).limit, 0);
+        assertNull(alerts.reached("litecoin", true, snapshot));
+        assertNull(alerts.reached("bitcoin", false, snapshot));
+        assertNull(alerts.reached("litecoin", false, PriceSnapshot.EMPTY));
+    }
+
+    @Test
     public void addsEachAlertOnceAndRemovesIt() {
         alerts = alerts.withAdded(usd(true, 100)).withAdded(usd(true, 100))
                 .withAdded(usd(false, 100)).withAdded(btc(true, 100));

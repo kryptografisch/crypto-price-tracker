@@ -10,6 +10,7 @@ import android.content.Intent;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.UnaryOperator;
 
 /** Compares new prices with the alerts and shows local notifications. */
 final class AlertNotifier {
@@ -29,6 +30,13 @@ final class AlertNotifier {
         NotificationChannel channel = manager.getNotificationChannel(CHANNEL);
         return manager.areNotificationsEnabled() && (channel == null
                 || channel.getImportance() != NotificationManager.IMPORTANCE_NONE);
+    }
+
+    /** Applies a change made by the user, also to background updates and widgets. */
+    static void change(Context context, UnaryOperator<AlertList> change) {
+        new PriceStore(context).changeAlerts(change);
+        WidgetScheduler.updatePeriodic(context);
+        WidgetRenderer.renderAll(context);
     }
 
     static void check(Context context, PriceSnapshot snapshot) {

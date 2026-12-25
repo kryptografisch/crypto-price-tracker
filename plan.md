@@ -75,12 +75,15 @@ Nothing goes back upstream.
   "above" and "below" (example: LTC/BTC at 0.00094).
 - Notify once per crossing, not on every check.
 - Alerts are only as precise as the fetch interval. Short spikes can be missed.
-  The settings screen says so.
+  The alerts screen says so.
 - Android 13+ needs the notification permission. Ask when the first alert is
   created.
 - A limit that is already reached when the alert is created waits for the next
   crossing.
 - Removing a coin also removes its alerts.
+- Alerts have their own screen, opened from the settings. Its last row adds one.
+- While a limit is reached, the widget shows the price or ratio in green (above)
+  or red (below). If several are reached, the closest limit decides.
 - Without a widget, background updates run only while there are alerts and
   notifications are allowed.
 
