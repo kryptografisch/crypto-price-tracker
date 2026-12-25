@@ -9,59 +9,46 @@ account, no tracking.
 
 Download the APK from the
 [latest release](https://github.com/kryptografisch/crypto-price-tracker/releases/latest),
-or add `https://github.com/kryptografisch/crypto-price-tracker` to
-[Obtainium](https://github.com/ImranR98/Obtainium) to get updates as well.
+or [add it to Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/kryptografisch/crypto-price-tracker)
+to get updates as well. Requires Android 8.0 or newer.
 
 ## Features
 
-- App with price, 24-hour change and chart, in USD and EUR
-- Starts with BTC and LTC; any coin listed on CoinGecko can be added
-- Coin logos; tap one in the settings to change its background
-- Price ratio to BTC, for example LTC/BTC
-- Charts from 1 hour to all time
-- Home screen widget with price, ratio, 24-hour change and 24-hour high/low
-- Local notifications when a USD price or a ratio to BTC reaches a limit
-- Background updates every 15 minutes to 3 hours, when Android allows it. Without
-  alerts only while the phone is in use
+- Any coin listed on CoinGecko, in USD and EUR
+- Charts from one hour to all time (one year for some smaller coins)
+- Price ratio to BTC, such as LTC/BTC
+- Alerts when a USD price or a ratio reaches your limit
+- Home screen widget in several sizes
 - English and German
-- Android 8.0 or newer
 
-Alerts are checked when prices are updated, so they can be late and miss short
-spikes. See [plan.md](plan.md) for the decisions behind the app.
+Prices update in the background every 15 minutes at most, and Android can delay
+this. Alerts can therefore be late or miss short spikes.
 
-## Using the widget
+## Widget
 
-| Tap on | What happens |
-|---|---|
-| Coin logo | Shows the next coin |
-| Price | Refreshes the prices |
-| Anywhere else | Opens the app |
+- Tap the **coin logo** to show the next coin
+- Tap the **price** to refresh
+- Tap **anywhere else** to open the app
 
-Wider widgets also show the 24-hour high and low. Each widget remembers its own
-coin, so you can place several.
+Each widget remembers its coin, so you can place several with different coins.
+
+## Data and privacy
+
+Prices, charts and logos come from CoinGecko, Coinbase, Kraken and
+Blockchain.com, exchange rates from Frankfurter. The app contacts no other
+servers. See the [privacy policy](PRIVACY.md).
 
 ## Build
 
-Requires only Podman. The JDK and Android SDK live in a container image, and
-downloads are cached in the volume `crypto-price-tracker-cache`. Building the
-image accepts the Android SDK licences.
+Requires only [Podman](https://podman.io). The first run downloads the Android SDK
+and accepts its licences.
 
 ```sh
 bash build.sh
 ```
 
-This runs the tests and lint, then writes a debug APK to `dist/`.
-
-`bash build.sh release` builds a signed release APK. It needs a keystore and
-`signing/signing.properties` with `storeFile`, `storePassword`, `keyAlias` and
-`keyPassword`. Neither is committed.
-
-## Data sources
-
-Prices and coin logos come from CoinGecko, with Coinbase as fallback for prices.
-Charts use Coinbase, Blockchain.com and Kraken, with CoinGecko as fallback. EUR
-values are converted from USD with daily exchange rates from Frankfurter. All are
-public endpoints that need no API key.
+This runs all checks and writes a debug APK to `dist/`. Signed release builds are
+explained in [build.sh](build.sh).
 
 ## Credits
 

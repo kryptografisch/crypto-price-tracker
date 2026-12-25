@@ -2,7 +2,10 @@
 # Builds the app in a Podman container and copies the APK to dist/.
 #
 #   bash build.sh            tests, lint and debug APK
-#   bash build.sh release    tests, lint and signed release APK (needs signing/)
+#   bash build.sh release    tests, lint and signed release APK
+#
+# A release needs a keystore and signing/signing.properties with storeFile (path from
+# the project folder), storePassword, keyAlias and keyPassword. Git ignores signing/.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
