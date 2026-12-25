@@ -3,6 +3,8 @@
 A small Android app and home screen widget for crypto prices. No ads, no
 account, no tracking.
 
+![The widget in three sizes, the app with a price chart, and the settings](assets/screenshots.png)
+
 ## Install
 
 Download the APK from the
@@ -17,8 +19,7 @@ or add `https://github.com/kryptografisch/crypto-price-tracker` to
 - Coin logos; tap one in the settings to change its background
 - Price ratio to BTC, for example LTC/BTC
 - Charts from 1 hour to all time
-- Home screen widget with price, ratio, 24-hour change and 24-hour high/low; tap
-  the coin for the next one, the price to refresh, anything else to open the app
+- Home screen widget with price, ratio, 24-hour change and 24-hour high/low
 - Local notifications when a USD price or a ratio to BTC reaches a limit
 - Background updates every 15 minutes to 3 hours, when Android allows it. Without
   alerts only while the phone is in use
@@ -27,6 +28,17 @@ or add `https://github.com/kryptografisch/crypto-price-tracker` to
 
 Alerts are checked when prices are updated, so they can be late and miss short
 spikes. See [plan.md](plan.md) for the decisions behind the app.
+
+## Using the widget
+
+| Tap on | What happens |
+|---|---|
+| Coin logo | Shows the next coin |
+| Price | Refreshes the prices |
+| Anywhere else | Opens the app |
+
+Wider widgets also show the 24-hour high and low. Each widget remembers its own
+coin, so you can place several.
 
 ## Build
 
