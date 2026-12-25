@@ -26,13 +26,19 @@ See [plan.md](plan.md) for details.
 
 ## Build
 
-Requires JDK 17 and Android SDK 35. A container build is planned.
+Requires only Podman. The JDK and Android SDK live in a container image, and
+downloads are cached in the volume `crypto-price-tracker-cache`. Building the
+image accepts the Android SDK licences.
 
 ```sh
-./gradlew test lint assembleDebug
+bash build.sh
 ```
 
-The APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
+This runs the tests and lint, then writes a debug APK to `dist/`.
+
+`bash build.sh release` builds a signed release APK. It needs a keystore and
+`signing/signing.properties` with `storeFile`, `storePassword`, `keyAlias` and
+`keyPassword`. Neither is committed.
 
 ## Data sources
 

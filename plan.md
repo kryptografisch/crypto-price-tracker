@@ -73,8 +73,8 @@ Nothing goes back upstream.
 
 ## Steps
 
-- [ ] 0. Re-init project: plan, README, `.gitignore`, remove old release files
-- [ ] 1. Container build, tested on the unchanged app
+- [x] 0. Re-init project: plan, README, `.gitignore`, remove old release files
+- [x] 1. Container build, tested on the unchanged app
 - [ ] 2. Rename: app ID, package, app name, texts, `PRIVACY.md`, user agent;
       remove PayPal link
 - [ ] 3. Data layer: coin list, single request, EUR rate, ratio, caching
