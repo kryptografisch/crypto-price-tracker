@@ -44,6 +44,9 @@ Nothing goes back upstream.
 - The logo address is part of the price response. Each logo is downloaded once
   (8-21 KB for the two checked), kept in the cache and never updated. Removing
   the coin deletes it, so adding the coin again gets the current logo.
+- Logos come as PNG or JPG, some on a white square. The app removes the white
+  background and turns black and dark grey logos white. Coloured logos keep their
+  colours.
 - Well-known coins have their own colour, all others a neutral one.
 
 ### Widget

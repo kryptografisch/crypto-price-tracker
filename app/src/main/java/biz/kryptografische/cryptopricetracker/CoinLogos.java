@@ -4,7 +4,6 @@ import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
-import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.RectF;
 import android.util.Log;
@@ -46,7 +45,7 @@ final class CoinLogos {
                 byte[] image = HttpClient.getBytes(url, 4_000, 7_000);
                 Bitmap logo = BitmapFactory.decodeByteArray(image, 0, image.length);
                 if (logo == null) throw new IOException("Not an image");
-                save(file(context, coin), onDisc(logo));
+                save(file(context, coin), adapted(logo));
                 changed = true;
             } catch (Exception error) {
                 Log.w("CoinLogos", "No logo for " + coin.id, error);
@@ -60,15 +59,18 @@ final class CoinLogos {
         file(context, coin).delete();
     }
 
-    /** A light disc keeps dark logos visible on the dark background. */
-    private static Bitmap onDisc(Bitmap logo) {
+    /** Scaled, and visible on the dark background without a square around it. */
+    private static Bitmap adapted(Bitmap logo) {
+        int width = logo.getWidth();
+        int height = logo.getHeight();
+        int[] pixels = new int[width * height];
+        logo.getPixels(pixels, 0, width, 0, 0, width, height);
+        LogoPixels.adapt(pixels, width, height);
+        Bitmap adapted = Bitmap.createBitmap(pixels, width, height, Bitmap.Config.ARGB_8888);
+
         Bitmap result = Bitmap.createBitmap(SIZE_PX, SIZE_PX, Bitmap.Config.ARGB_8888);
-        Canvas canvas = new Canvas(result);
         Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
-        paint.setColor(Color.WHITE);
-        // Slightly smaller, so that it does not show around round logos.
-        canvas.drawCircle(SIZE_PX / 2f, SIZE_PX / 2f, SIZE_PX / 2f - 2, paint);
-        canvas.drawBitmap(logo, null, new RectF(0, 0, SIZE_PX, SIZE_PX), paint);
+        new Canvas(result).drawBitmap(adapted, null, new RectF(0, 0, SIZE_PX, SIZE_PX), paint);
         return result;
     }
 
@@ -87,7 +89,7 @@ final class CoinLogos {
         try {
             // Encoded, because the ID comes from a server.
             return new File(new File(context.getCacheDir(), "logos"),
-                    URLEncoder.encode(coin.id, "UTF-8") + ".png");
+                    URLEncoder.encode(coin.id, "UTF-8") + "-adapted.png");
         } catch (IOException error) {
             throw new IllegalStateException(error);
         }
