@@ -1,5 +1,7 @@
 package biz.kryptografische.cryptopricetracker;
 
+import android.appwidget.AppWidgetManager;
+import android.content.ComponentName;
 import android.content.Context;
 
 import androidx.work.Constraints;
@@ -17,9 +19,19 @@ import java.util.concurrent.TimeUnit;
 final class WidgetScheduler {
     private static final String PERIODIC_WORK_NAME = "periodic-refresh";
     private static final String IMMEDIATE_WORK_NAME = "immediate-refresh";
-    private static final long REFRESH_INTERVAL_MINUTES = 15L;
 
     private WidgetScheduler() {}
+
+    /** Applies the current settings. Without a widget nobody needs background updates. */
+    static void updatePeriodic(Context context) {
+        int[] widgets = AppWidgetManager.getInstance(context).getAppWidgetIds(
+                new ComponentName(context, BitcoinWidgetProvider.class));
+        if (widgets.length > 0) {
+            schedulePeriodic(context);
+        } else {
+            cancelPeriodic(context);
+        }
+    }
 
     static void schedulePeriodic(Context context) {
         Constraints constraints = new Constraints.Builder()
@@ -27,7 +39,7 @@ final class WidgetScheduler {
                 .build();
         PeriodicWorkRequest request = new PeriodicWorkRequest.Builder(
                 PriceUpdateWorker.class,
-                REFRESH_INTERVAL_MINUTES,
+                new PriceStore(context).intervalMinutes(),
                 TimeUnit.MINUTES)
                 .setConstraints(constraints)
                 .setInputData(new Data.Builder()

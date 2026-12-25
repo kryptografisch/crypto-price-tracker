@@ -81,7 +81,7 @@ Nothing goes back upstream.
 - [x] 3. Data layer: coin list, single request, EUR rate, ratio
 - [x] 4. App: coin switch, ratio, chart per coin, chart cache
 - [x] 5. Widget: new layout, coin switching, refresh triggers
-- [ ] 6. Settings screen: coins and fetch interval
+- [x] 6. Settings screen: coins and fetch interval
 - [ ] 7. Alerts and notifications
 
 ## Data sources (checked 2026-12-25)

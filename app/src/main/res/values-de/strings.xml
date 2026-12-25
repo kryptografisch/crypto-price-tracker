@@ -5,7 +5,6 @@
     <string name="widget_description">Krypto-Kurse in USD und EUR, ohne Werbung</string>
     <string name="refresh">Kurse aktualisieren</string>
     <string name="market_overview">MARKTÜBERSICHT</string>
-    <string name="market_badge">●  MARKT</string>
     <string name="public_market_data">Öffentliche Marktdaten  ·  keine Anmeldung</string>
     <string name="updated_market_data">Aktualisiert %1$s  ·  öffentliche Marktdaten</string>
     <string name="chart_history">KURSVERLAUF</string>
@@ -16,7 +15,7 @@
     <string name="chart_unavailable">Kursverlauf momentan nicht verfügbar</string>
     <string name="low">TIEF</string>
     <string name="high">HOCH</string>
-    <string name="change_24_hours">%1$s  %2$.2f %%  ·  24 STD.</string>
+    <string name="change_24_hours">%1$s %2$.2f %%</string>
     <string name="range_hour">1 Std</string>
     <string name="range_day">24 Std</string>
     <string name="range_four_days">4 Tage</string>
@@ -39,8 +38,30 @@
     <string name="zoom_markers_description">Zoom-Markierungen: 24 Stunden, 7 Tage, 14 Tage, 30 Tage</string>
     <string name="zoom_mode_presets">FEST</string>
     <string name="zoom_mode_slider">SLIDER</string>
-    <string name="currency_preference">⚙  Währungsanzeige: %1$s</string>
-    <string name="currency_both">EUR + USD</string>
+    <string name="currency_both">USD + EUR</string>
+    <string name="settings">Einstellungen</string>
+    <string name="back">Zurück</string>
+    <string name="settings_coins">COINS</string>
+    <string name="settings_add_coin">COIN HINZUFÜGEN</string>
+    <string name="settings_currencies">WÄHRUNGEN</string>
+    <string name="settings_interval">AKTUALISIERUNG IM HINTERGRUND</string>
+    <string name="settings_interval_hint">Für Widgets und nur bei entsperrtem Handy. Android kann Aktualisierungen später ausführen als geplant.</string>
+    <string-array name="interval_labels">
+        <item>15 Min</item>
+        <item>30 Min</item>
+        <item>1 Std</item>
+        <item>3 Std</item>
+    </string-array>
+    <string name="move_up">%1$s nach oben</string>
+    <string name="move_down">%1$s nach unten</string>
+    <string name="show_coin">%1$s in App und Widgets anzeigen</string>
+    <string name="remove_coin">%1$s entfernen</string>
+    <string name="add_coin">%1$s hinzufügen</string>
+    <string name="search">Suchen</string>
+    <string name="search_hint">Name oder Kürzel</string>
+    <string name="search_running">Suche läuft …</string>
+    <string name="search_empty">Keinen Coin gefunden</string>
+    <string name="search_failed">Suche fehlgeschlagen. Versuche es in einer Minute erneut.</string>
     <string name="widget_setup_progress">Crypto Price Tracker\n\nWidget wird eingerichtet …</string>
     <string name="widget_setup_ready">Crypto Price Tracker\n\nWidget ist bereit.</string>
     <string name="widget_setup_offline">Crypto Price Tracker\n\nWidget hinzugefügt. Kurs folgt bei bestehender Verbindung.</string>

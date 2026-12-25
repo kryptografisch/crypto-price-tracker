@@ -15,15 +15,4 @@ enum CurrencyPreference {
         }
         return BOTH;
     }
-
-    CurrencyPreference next() {
-        switch (this) {
-            case BOTH:
-                return EUR;
-            case EUR:
-                return USD;
-            default:
-                return BOTH;
-        }
-    }
 }

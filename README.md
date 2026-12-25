@@ -7,21 +7,20 @@ account, no tracking.
 
 ## Features
 
-- App with price, 24-hour change and chart for BTC and LTC, in EUR and USD
-- LTC/BTC price ratio
+- App with price, 24-hour change and chart, in USD and EUR
+- Starts with BTC and LTC; any coin listed on CoinGecko can be added
+- Price ratio to BTC, for example LTC/BTC
 - Charts from 1 hour to all time
 - Home screen widget with price, ratio, 24-hour change and 24-hour high/low; tap
   the coin to switch to the next one
-- Background updates about every 15 minutes while the phone is in use, when
+- Background updates every 15 minutes to 3 hours while the phone is in use, when
   Android allows it
 - English and German
 - Android 8.0 or newer
 
 ## Planned
 
-- Add any other coin
 - Notifications when a price or ratio crosses a threshold
-- Settings for coins, alerts and the update interval
 
 See [plan.md](plan.md) for details.
 

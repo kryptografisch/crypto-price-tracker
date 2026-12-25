@@ -81,6 +81,54 @@ final class CoinList {
         return rotation.get((current + 1) % rotation.size());
     }
 
+    boolean contains(String id) {
+        return indexOf(id) >= 0;
+    }
+
+    CoinList withAdded(Coin coin) {
+        if (contains(coin.id)) return this;
+        List<Coin> changed = new ArrayList<>(coins);
+        changed.add(coin);
+        return new CoinList(changed);
+    }
+
+    /** The last remaining coin cannot be removed. */
+    CoinList withRemoved(String id) {
+        int index = indexOf(id);
+        if (index < 0 || coins.size() == 1) return this;
+        List<Coin> changed = new ArrayList<>(coins);
+        changed.remove(index);
+        CoinList result = new CoinList(changed);
+        // If only hidden coins are left, the first one becomes visible.
+        return result.withRotation(result.rotation().get(0).id, true);
+    }
+
+    /** @param offset -1 for one place up, 1 for one place down */
+    CoinList withMoved(String id, int offset) {
+        int index = indexOf(id);
+        int target = index + offset;
+        if (index < 0 || target < 0 || target >= coins.size()) return this;
+        List<Coin> changed = new ArrayList<>(coins);
+        Collections.swap(changed, index, target);
+        return new CoinList(changed);
+    }
+
+    CoinList withRotation(String id, boolean inRotation) {
+        int index = indexOf(id);
+        if (index < 0) return this;
+        Coin coin = coins.get(index);
+        List<Coin> changed = new ArrayList<>(coins);
+        changed.set(index, new Coin(coin.id, coin.symbol, coin.name, inRotation));
+        return new CoinList(changed);
+    }
+
+    private int indexOf(String id) {
+        for (int index = 0; index < coins.size(); index++) {
+            if (coins.get(index).id.equals(id)) return index;
+        }
+        return -1;
+    }
+
     /**
      * The coin whose BTC ratio is shown next to the given one: the coin itself,
      * or for Bitcoin the first other coin. Null if there is no other coin.

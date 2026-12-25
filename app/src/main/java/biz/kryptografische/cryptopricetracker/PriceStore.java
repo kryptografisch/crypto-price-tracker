@@ -11,6 +11,10 @@ final class PriceStore {
     private static final String LAST_ERROR = "last_error";
     private static final String CURRENCY_PREFERENCE = "currency_preference";
 
+    /** Android runs periodic work at most every 15 minutes. */
+    static final Integer[] INTERVALS_MINUTES = {15, 30, 60, 180};
+    private static final String INTERVAL = "interval_minutes";
+    private static final String APP_CURRENCY = "app_currency";
     private static final String APP_COIN = "app_coin";
     private static final String WIDGET_COIN_PREFIX = "widget_coin_";
 
@@ -23,6 +27,32 @@ final class PriceStore {
 
     CoinList coins() {
         return CoinList.fromJson(prefs.getString(COINS, null));
+    }
+
+    void saveCoins(CoinList coins) {
+        prefs.edit().putString(COINS, coins.toJson()).apply();
+    }
+
+    int intervalMinutes() {
+        int stored = prefs.getInt(INTERVAL, INTERVALS_MINUTES[0]);
+        for (int allowed : INTERVALS_MINUTES) {
+            if (stored == allowed) return stored;
+        }
+        return INTERVALS_MINUTES[0];
+    }
+
+    void saveIntervalMinutes(int minutes) {
+        prefs.edit().putInt(INTERVAL, minutes).apply();
+    }
+
+    /** The currency last shown large in the app. */
+    ChartCurrency appCurrency() {
+        return ChartCurrency.EUR.name().equals(prefs.getString(APP_CURRENCY, null))
+                ? ChartCurrency.EUR : ChartCurrency.USD;
+    }
+
+    void saveAppCurrency(ChartCurrency currency) {
+        prefs.edit().putString(APP_CURRENCY, currency.name()).apply();
     }
 
     PriceSnapshot snapshot() {

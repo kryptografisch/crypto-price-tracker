@@ -51,6 +51,44 @@ public class CoinListTest {
                 .coinsToFetch().size());
     }
 
+    private static String ids(CoinList list) {
+        StringBuilder ids = new StringBuilder();
+        for (Coin coin : list.coins) ids.append(coin.id).append(' ');
+        return ids.toString().trim();
+    }
+
+    @Test
+    public void coinsCanBeAddedOnceAndMoved() {
+        CoinList list = CoinList.DEFAULT.withAdded(HIDDEN).withAdded(HIDDEN);
+        assertEquals("bitcoin litecoin dogecoin", ids(list));
+
+        assertEquals("bitcoin dogecoin litecoin", ids(list.withMoved("dogecoin", -1)));
+        assertEquals("litecoin bitcoin dogecoin", ids(list.withMoved("bitcoin", 1)));
+        assertEquals(ids(list), ids(list.withMoved("bitcoin", -1)));
+        assertEquals(ids(list), ids(list.withMoved("dogecoin", 1)));
+        assertEquals(ids(list), ids(list.withMoved("unknown", 1)));
+    }
+
+    @Test
+    public void removingKeepsAtLeastOneVisibleCoin() {
+        CoinList list = new CoinList(Arrays.asList(Coin.BITCOIN, HIDDEN));
+
+        CoinList result = list.withRemoved("bitcoin");
+
+        assertEquals("dogecoin", ids(result));
+        assertEquals(true, result.coins.get(0).inRotation);
+        assertEquals("dogecoin", ids(result.withRemoved("dogecoin")));
+    }
+
+    @Test
+    public void rotationCanBeChanged() {
+        CoinList list = CoinList.DEFAULT.withRotation("bitcoin", false);
+
+        assertEquals("litecoin", list.resolve("bitcoin").id);
+        assertEquals("bitcoin",
+                list.withRotation("bitcoin", true).resolve("bitcoin").id);
+    }
+
     @Test
     public void survivesJsonRoundTripAndBadData() {
         CoinList list = new CoinList(Arrays.asList(Coin.LITECOIN, HIDDEN));

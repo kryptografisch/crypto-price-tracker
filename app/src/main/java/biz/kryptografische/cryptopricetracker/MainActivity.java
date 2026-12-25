@@ -2,10 +2,10 @@ package biz.kryptografische.cryptopricetracker;
 
 import android.app.Activity;
 import android.content.Context;
+import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.Typeface;
-import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -34,14 +34,13 @@ import java.util.Set;
 public final class MainActivity extends Activity {
     static final String EXTRA_COIN_ID = "coin_id";
 
-    private static final int BACKGROUND =Color.rgb(8, 11, 15);
-    private static final int SURFACE = Color.rgb(17, 22, 29);
-    private static final int SURFACE_RAISED = Color.rgb(23, 29, 38);
-    private static final int BORDER = Color.rgb(40, 48, 59);
-    private static final int TEXT_PRIMARY = Color.rgb(247, 248, 250);
-    private static final int TEXT_MUTED = Color.rgb(135, 145, 158);
+    private static final int BACKGROUND = Ui.BACKGROUND;
+    private static final int SURFACE = Ui.SURFACE;
+    private static final int BORDER = Ui.BORDER;
+    private static final int TEXT_PRIMARY = Ui.TEXT_PRIMARY;
+    private static final int TEXT_MUTED = Ui.TEXT_MUTED;
     private static final int FOOTER_TEXT = Color.rgb(172, 182, 195);
-    private static final int BITCOIN = Color.rgb(247, 147, 26);
+    private static final int BITCOIN = Ui.ACCENT;
     private static final int GREEN = Color.rgb(64, 201, 137);
     private static final int RED = Color.rgb(244, 99, 109);
 
@@ -80,7 +79,6 @@ public final class MainActivity extends Activity {
     private TextView lowText;
     private TextView highText;
     private TextView footerText;
-    private TextView currencyPreferenceText;
     private View currencySelector;
     private BitcoinChartView chartView;
     private ProgressBar progress;
@@ -105,9 +103,8 @@ public final class MainActivity extends Activity {
         }
         selectedCoin = coinList.resolve(store.appCoinId());
         currencyPreference = store.currencyPreference();
-        if (currencyPreference == CurrencyPreference.USD) {
-            selectedCurrency = ChartCurrency.USD;
-        }
+        selectedCurrency = currencyPreference == CurrencyPreference.BOTH
+                ? store.appCurrency() : ChartCurrency.valueOf(currencyPreference.name());
         getWindow().setStatusBarColor(BACKGROUND);
         getWindow().setNavigationBarColor(BACKGROUND);
         getWindow().getDecorView().setSystemUiVisibility(0);
@@ -131,8 +128,14 @@ public final class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (store.currencyPreference() != currencyPreference
+                || !store.coins().toJson().equals(coinList.toJson())) {
+            // Changed in the settings.
+            recreate();
+            return;
+        }
         try {
-            WidgetScheduler.schedulePeriodic(getApplicationContext());
+            WidgetScheduler.updatePeriodic(getApplicationContext());
         } catch (RuntimeException ignored) {
             // Keep the market screen usable on broken vendor WorkManager builds.
         }
@@ -150,14 +153,7 @@ public final class MainActivity extends Activity {
     private View buildContent() {
         LinearLayout page = new LinearLayout(this);
         page.setOrientation(LinearLayout.VERTICAL);
-        page.setPadding(dp(20), dp(19), dp(20), dp(16));
-        page.setOnApplyWindowInsetsListener((view, insets) -> {
-            view.setPadding(dp(20), dp(19) + insets.getSystemWindowInsetTop(),
-                    dp(20), dp(16) + insets.getSystemWindowInsetBottom());
-            return insets;
-        });
-        page.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[]{Color.rgb(30, 22, 14), BACKGROUND, Color.rgb(8, 13, 19)}));
+        Ui.stylePage(page);
 
         page.addView(buildHeader());
         page.addView(buildHeroCard());
@@ -170,15 +166,6 @@ public final class MainActivity extends Activity {
         LinearLayout.LayoutParams footerParams = wrapMatch();
         footerParams.topMargin = dp(12);
         page.addView(footerText, footerParams);
-
-        currencyPreferenceText = text(currencyPreferenceLabel(), 11,
-                FOOTER_TEXT, Typeface.NORMAL);
-        currencyPreferenceText.setGravity(Gravity.CENTER);
-        currencyPreferenceText.setPadding(dp(8), dp(6), dp(8), dp(2));
-        currencyPreferenceText.setOnClickListener(v ->
-                applyCurrencyPreference(currencyPreference.next()));
-        page.addView(currencyPreferenceText, wrapMatch());
-
         return page;
     }
 
@@ -216,14 +203,11 @@ public final class MainActivity extends Activity {
         nameParams.leftMargin = dp(12);
         row.addView(names, nameParams);
 
-        TextView market = text(getString(R.string.market_badge), 10, BITCOIN, Typeface.BOLD);
-        market.setLetterSpacing(0.08f);
-        market.setGravity(Gravity.CENTER);
-        market.setPadding(dp(11), 0, dp(11), 0);
-        market.setBackground(ShapeFactory.roundedBorder(Color.rgb(29, 23, 17),
-                Color.rgb(82, 55, 25), 14, 1));
-        row.addView(market, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT, dp(29)));
+        // The variation selector asks for a plain symbol instead of an emoji.
+        TextView settings = Ui.iconButton(this, "⚙\uFE0E", getString(R.string.settings));
+        settings.setOnClickListener(view ->
+                startActivity(new Intent(this, SettingsActivity.class)));
+        row.addView(settings, new LinearLayout.LayoutParams(dp(46), dp(46)));
         return row;
     }
 
@@ -257,15 +241,16 @@ public final class MainActivity extends Activity {
         priceText.setMaxLines(1);
         priceText.setAutoSizeTextTypeUniformWithConfiguration(
                 16, 43, 1, TypedValue.COMPLEX_UNIT_SP);
-        alternatePriceText = text("", 17, TEXT_MUTED, Typeface.BOLD);
-        alternatePriceText.setVisibility(currencyPreference == CurrencyPreference.BOTH
-                ? View.VISIBLE : View.GONE);
-        card.addView(heroRow(priceText, dp(54), alternatePriceText), heroRowParams(9));
+        changeText = text("", 16, TEXT_MUTED, Typeface.BOLD);
+        card.addView(heroRow(priceText, dp(54), changeText), heroRowParams(9));
 
-        changeText = text("", 13, TEXT_MUTED, Typeface.BOLD);
+        alternatePriceText = text("", 16, TEXT_MUTED, Typeface.BOLD);
+        // Keeps its place when hidden, so that the ratio stays at the right edge.
+        alternatePriceText.setVisibility(currencyPreference == CurrencyPreference.BOTH
+                ? View.VISIBLE : View.INVISIBLE);
         ratioText = text("", 13, TEXT_MUTED, Typeface.BOLD);
-        card.addView(heroRow(changeText, LinearLayout.LayoutParams.WRAP_CONTENT, ratioText),
-                heroRowParams(5));
+        card.addView(heroRow(alternatePriceText, LinearLayout.LayoutParams.WRAP_CONTENT,
+                ratioText), heroRowParams(5));
         return card;
     }
 
@@ -579,42 +564,11 @@ public final class MainActivity extends Activity {
     private void selectCurrency(ChartCurrency currency) {
         if (selectedCurrency == currency) return;
         selectedCurrency = currency;
+        store.saveAppCurrency(currency);
         updateCurrencyButtons();
         clearChart();
         renderStoredPrice();
         renderZoomWindow();
-    }
-
-    private void applyCurrencyPreference(CurrencyPreference preference) {
-        currencyPreference = preference;
-        store.saveCurrencyPreference(preference);
-        if (currencyPreferenceText != null) {
-            currencyPreferenceText.setText(currencyPreferenceLabel());
-        }
-        if (currencySelector != null) {
-            currencySelector.setVisibility(preference == CurrencyPreference.BOTH
-                    ? View.VISIBLE : View.GONE);
-        }
-        if (alternatePriceText != null) {
-            alternatePriceText.setVisibility(preference == CurrencyPreference.BOTH
-                    ? View.VISIBLE : View.GONE);
-        }
-
-        ChartCurrency target = preference == CurrencyPreference.USD
-                ? ChartCurrency.USD : preference == CurrencyPreference.EUR
-                ? ChartCurrency.EUR : selectedCurrency;
-        selectCurrency(target);
-        try {
-            WidgetRenderer.renderAll(getApplicationContext());
-        } catch (RuntimeException ignored) {
-            // The preference is saved even if a launcher rejects an immediate redraw.
-        }
-    }
-
-    private String currencyPreferenceLabel() {
-        String value = currencyPreference == CurrencyPreference.BOTH
-                ? getString(R.string.currency_both) : currencyPreference.name();
-        return getString(R.string.currency_preference, value);
     }
 
     private void updateCurrencyButtons() {
@@ -758,7 +712,7 @@ public final class MainActivity extends Activity {
         priceText.setText(selectedCurrency.format(showsEur ? eur : usd));
         alternatePriceText.setText(alternate.format(showsEur ? usd : eur));
         if (Double.isNaN(change)) {
-            changeText.setText(getString(R.string.range_day) + "  —");
+            changeText.setText("—");
             changeText.setTextColor(TEXT_MUTED);
         } else {
             boolean positive = change >= 0;
@@ -786,13 +740,7 @@ public final class MainActivity extends Activity {
     }
 
     private TextView text(String value, float sp, int color, int style) {
-        TextView view = new TextView(this);
-        view.setText(value);
-        view.setTextSize(sp);
-        view.setTextColor(color);
-        view.setTypeface(getResources().getFont(R.font.space_grotesk_bold), style);
-        view.setIncludeFontPadding(false);
-        return view;
+        return Ui.text(this, value, sp, color, style);
     }
 
     private LinearLayout.LayoutParams wrapWrap() {
@@ -806,6 +754,6 @@ public final class MainActivity extends Activity {
     }
 
     private int dp(int value) {
-        return Math.round(value * getResources().getDisplayMetrics().density);
+        return Ui.dp(this, value);
     }
 }

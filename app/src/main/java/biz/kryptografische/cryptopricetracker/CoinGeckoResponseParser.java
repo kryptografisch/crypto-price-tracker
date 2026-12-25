@@ -3,7 +3,10 @@ package biz.kryptografische.cryptopricetracker;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 final class CoinGeckoResponseParser {
@@ -26,5 +29,18 @@ final class CoinGeckoResponseParser {
         }
         if (quotes.isEmpty()) throw new IllegalStateException("No prices");
         return quotes;
+    }
+
+    /** Coins matching a search, the largest first. */
+    static List<Coin> parseSearch(String json, int limit) throws Exception {
+        JSONArray found = new JSONObject(json).getJSONArray("coins");
+        List<Coin> coins = new ArrayList<>();
+        for (int index = 0; index < found.length() && coins.size() < limit; index++) {
+            JSONObject item = found.getJSONObject(index);
+            coins.add(new Coin(item.getString("id"),
+                    item.getString("symbol").toUpperCase(Locale.ROOT),
+                    item.getString("name"), true));
+        }
+        return coins;
     }
 }

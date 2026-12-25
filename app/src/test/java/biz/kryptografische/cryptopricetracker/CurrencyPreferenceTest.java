@@ -17,11 +17,4 @@ public final class CurrencyPreferenceTest {
             assertEquals(preference, CurrencyPreference.fromStored(preference.name()));
         }
     }
-
-    @Test
-    public void cyclesBothEurUsd() {
-        assertEquals(CurrencyPreference.EUR, CurrencyPreference.BOTH.next());
-        assertEquals(CurrencyPreference.USD, CurrencyPreference.EUR.next());
-        assertEquals(CurrencyPreference.BOTH, CurrencyPreference.USD.next());
-    }
 }

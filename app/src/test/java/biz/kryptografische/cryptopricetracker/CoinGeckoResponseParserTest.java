@@ -39,6 +39,22 @@ public class CoinGeckoResponseParserTest {
         assertTrue(Double.isNaN(result.get("b").highUsd));
     }
 
+    @Test
+    public void parsesSearchResultsUpToTheLimit() throws Exception {
+        String json = "{\"coins\":["
+                + "{\"id\":\"dogecoin\",\"name\":\"Dogecoin\",\"symbol\":\"doge\","
+                + "\"market_cap_rank\":10},"
+                + "{\"id\":\"other\",\"name\":\"Other\",\"symbol\":\"OTH\","
+                + "\"market_cap_rank\":null}],\"exchanges\":[]}";
+
+        assertEquals(2, CoinGeckoResponseParser.parseSearch(json, 10).size());
+        assertEquals(1, CoinGeckoResponseParser.parseSearch(json, 1).size());
+        Coin coin = CoinGeckoResponseParser.parseSearch(json, 1).get(0);
+        assertEquals("dogecoin", coin.id);
+        assertEquals("DOGE", coin.symbol);
+        assertTrue(CoinGeckoResponseParser.parseSearch("{\"coins\":[]}", 10).isEmpty());
+    }
+
     @Test(expected = IllegalStateException.class)
     public void rejectsResponseWithoutPrices() throws Exception {
         CoinGeckoResponseParser.parseMarkets("[]", 1L);
