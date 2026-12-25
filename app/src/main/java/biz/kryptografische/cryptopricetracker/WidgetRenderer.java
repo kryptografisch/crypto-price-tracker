@@ -121,7 +121,8 @@ final class WidgetRenderer {
         String sign = coin.sign();
         views.setTextViewText(R.id.coin_sign, sign);
         views.setTextColor(R.id.coin_sign, coin.color());
-        views.setTextViewTextSize(R.id.coin_sign, TypedValue.COMPLEX_UNIT_SP,
+        // Not scaled with the font size of the phone, because the row has a fixed height.
+        views.setTextViewTextSize(R.id.coin_sign, TypedValue.COMPLEX_UNIT_DIP,
                 sign.length() == 1 ? 25 : sign.length() <= 4 ? 14 : 10);
     }
 

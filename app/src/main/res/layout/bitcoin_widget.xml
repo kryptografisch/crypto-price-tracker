@@ -20,9 +20,10 @@
         android:gravity="center"
         android:orientation="vertical">
 
+        <!-- Fixed height, so that the change below stays in place for every coin. -->
         <LinearLayout
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_height="32dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
