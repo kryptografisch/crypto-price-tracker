@@ -107,8 +107,8 @@ final class PriceUpdater {
         Exception primaryError;
         try {
             return CoinGeckoResponseParser.parseMarkets(
-                    get(COINGECKO_MARKETS + "eur", "BitcoinTickerWidget/1.3"),
-                    get(COINGECKO_MARKETS + "usd", "BitcoinTickerWidget/1.3"),
+                    get(COINGECKO_MARKETS + "eur", "CryptoPriceTracker"),
+                    get(COINGECKO_MARKETS + "usd", "CryptoPriceTracker"),
                     System.currentTimeMillis());
         } catch (Exception error) {
             primaryError = error;
@@ -117,9 +117,9 @@ final class PriceUpdater {
         try {
             return CoinbaseResponseParser.parse(
                     get(String.format(Locale.US, COINBASE_STATS, "EUR"),
-                            "BitcoinTickerWidget/1.3"),
+                            "CryptoPriceTracker"),
                     get(String.format(Locale.US, COINBASE_STATS, "USD"),
-                            "BitcoinTickerWidget/1.3"),
+                            "CryptoPriceTracker"),
                     System.currentTimeMillis());
         } catch (Exception fallbackError) {
             fallbackError.addSuppressed(primaryError);

@@ -8,7 +8,6 @@
     <string name="market_badge">●  MARKT</string>
     <string name="public_market_data">Öffentliche Marktdaten  ·  keine Anmeldung</string>
     <string name="updated_market_data">Aktualisiert %1$s  ·  öffentliche Marktdaten</string>
-    <string name="donation">☕  App unterstützen  ·  paypal.me/SimonKirschner</string>
     <string name="chart_history">KURSVERLAUF</string>
     <string name="chart_content_description">Bitcoin-Kursverlauf</string>
     <string name="chart_no_data">Keine Kursdaten</string>
@@ -41,9 +40,9 @@
     <string name="zoom_mode_slider">SLIDER</string>
     <string name="currency_preference">⚙  Währungsanzeige: %1$s</string>
     <string name="currency_both">EUR + USD</string>
-    <string name="widget_setup_progress">₿  Bitcoin Ticker\n\nWidget wird eingerichtet …</string>
-    <string name="widget_setup_ready">₿  Bitcoin Ticker\n\nWidget ist bereit.</string>
-    <string name="widget_setup_offline">₿  Bitcoin Ticker\n\nWidget hinzugefügt. Kurs folgt bei bestehender Verbindung.</string>
+    <string name="widget_setup_progress">Crypto Price Tracker\n\nWidget wird eingerichtet …</string>
+    <string name="widget_setup_ready">Crypto Price Tracker\n\nWidget ist bereit.</string>
+    <string name="widget_setup_offline">Crypto Price Tracker\n\nWidget hinzugefügt. Kurs folgt bei bestehender Verbindung.</string>
     <string name="widget_range">24h  H %1$s  T %2$s</string>
     <string name="widget_range_empty">24h  H —  T —</string>
     <string name="widget_error_detail">Fehler: %1$s</string>

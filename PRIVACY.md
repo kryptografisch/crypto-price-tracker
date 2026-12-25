@@ -1,8 +1,8 @@
-# Privacy Policy — Bitcoin Ticker (+Widget)
+# Privacy Policy: Crypto Price Tracker
 
-**Last updated: 2026-08-24**
+**Last updated: 2026-12-25**
 
-Bitcoin Ticker (+Widget) ("the app") is developed by Simon Kirschner.
+This policy covers the Android app Crypto Price Tracker ("the app").
 
 ## Data collection
 
@@ -33,13 +33,6 @@ respective providers' privacy policies.
 
 The app requests no Android permissions beyond internet access and the
 standard widget/scheduling capabilities required for a home-screen widget.
-
-## Donations
-
-The app contains a link to an external PayPal donation page
-(paypal.me/SimonKirschner). Opening it is entirely optional and happens only
-on an explicit tap, in your browser. PayPal's own privacy policy applies to
-anything you do on that page.
 
 ## Changes
 

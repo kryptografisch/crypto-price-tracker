@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">Bitcoin Ticker</string>
+    <string name="app_name" translatable="false">Crypto Price Tracker</string>
     <string name="widget_description">Bitcoin price in EUR and USD without ads</string>
     <string name="empty_eur">€ —</string>
     <string name="empty_usd">$ —</string>
@@ -14,7 +14,6 @@
     <string name="market_badge">●  MARKET</string>
     <string name="public_market_data">Public market data  ·  no sign-in</string>
     <string name="updated_market_data">Updated %1$s  ·  public market data</string>
-    <string name="donation">☕  Support this app  ·  paypal.me/SimonKirschner</string>
     <string name="chart_history">PRICE HISTORY</string>
     <string name="chart_content_description">Bitcoin price history</string>
     <string name="chart_no_data">No price data</string>
@@ -47,9 +46,9 @@
     <string name="zoom_mode_slider">SLIDER</string>
     <string name="currency_preference">⚙  Currency display: %1$s</string>
     <string name="currency_both">EUR + USD</string>
-    <string name="widget_setup_progress">₿  Bitcoin Ticker\n\nSetting up widget …</string>
-    <string name="widget_setup_ready">₿  Bitcoin Ticker\n\nWidget is ready.</string>
-    <string name="widget_setup_offline">₿  Bitcoin Ticker\n\nWidget added. The price will appear when connected.</string>
+    <string name="widget_setup_progress">Crypto Price Tracker\n\nSetting up widget …</string>
+    <string name="widget_setup_ready">Crypto Price Tracker\n\nWidget is ready.</string>
+    <string name="widget_setup_offline">Crypto Price Tracker\n\nWidget added. The price will appear when connected.</string>
     <string name="widget_range">24h  H %1$s  L %2$s</string>
     <string name="widget_range_empty">24h  H —  L —</string>
     <string name="widget_error_detail">Err: %1$s</string>

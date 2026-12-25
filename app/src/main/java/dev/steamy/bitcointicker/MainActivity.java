@@ -137,21 +137,6 @@ public final class MainActivity extends Activity {
         footerParams.topMargin = dp(12);
         page.addView(footerText, footerParams);
 
-        TextView donate = text(getString(R.string.donation),
-                11, FOOTER_TEXT, Typeface.NORMAL);
-        donate.setGravity(Gravity.CENTER);
-        donate.setPadding(dp(8), dp(6), dp(8), dp(2));
-        donate.setOnClickListener(v -> {
-            try {
-                startActivity(new android.content.Intent(
-                        android.content.Intent.ACTION_VIEW,
-                        android.net.Uri.parse("https://www.paypal.me/SimonKirschner")));
-            } catch (android.content.ActivityNotFoundException ignored) {
-                // No browser available — stay silent, donation must never nag.
-            }
-        });
-        page.addView(donate, wrapMatch());
-
         currencyPreferenceText = text(currencyPreferenceLabel(), 11,
                 FOOTER_TEXT, Typeface.NORMAL);
         currencyPreferenceText.setGravity(Gravity.CENTER);

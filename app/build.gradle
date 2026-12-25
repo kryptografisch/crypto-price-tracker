@@ -13,18 +13,18 @@ android {
     compileSdk 35
 
     defaultConfig {
-        applicationId 'dev.steamy.bitcointicker'
+        applicationId 'biz.kryptografische.cryptopricetracker'
         minSdk 26
         targetSdk 35
-        versionCode 45
-        versionName '2.7.1'
+        versionCode 1
+        versionName '0.1.0'
     }
 
     buildTypes {
         debug {
-            applicationIdSuffix '.preview'
-            versionNameSuffix '-preview-overlay-yaxis-6'
-            resValue 'string', 'app_name', 'Bitcoin Ticker Preview 6'
+            applicationIdSuffix '.debug'
+            versionNameSuffix '-debug'
+            resValue 'string', 'app_name', 'Crypto Price Tracker Debug'
         }
         release {
             minifyEnabled true

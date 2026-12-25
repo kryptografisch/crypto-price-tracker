@@ -27,7 +27,7 @@ final class ChartDataClient {
             "https://api.blockchain.info/charts/market-price?timespan=all&format=json";
     private static final String EXCHANGE_HISTORY =
             "https://api.frankfurter.app/2009-01-01..?from=USD&to=EUR";
-    private static final String USER_AGENT = "BitcoinTickerWidget/2.0";
+    private static final String USER_AGENT = "CryptoPriceTracker";
 
     private ChartDataClient() {}
 
