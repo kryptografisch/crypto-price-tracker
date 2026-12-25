@@ -17,7 +17,6 @@ import java.util.List;
 import java.util.Locale;
 
 final class BitcoinChartView extends View {
-    private static final int ORANGE = Color.rgb(247, 147, 26);
     private static final int GREEN = Color.rgb(64, 201, 137);
     private static final int RED = Color.rgb(244, 99, 109);
     private static final int MUTED = Color.rgb(111, 120, 130);
@@ -36,6 +35,7 @@ final class BitcoinChartView extends View {
     private ChartSeries series;
     private ChartRange range = ChartRange.DAY;
     private ChartCurrency currency = ChartCurrency.EUR;
+    private int coinColor = Coin.BITCOIN.color();
     private Boolean dayChangePositive;
     private boolean error;
     private int touchedIndex = -1;
@@ -75,6 +75,12 @@ final class BitcoinChartView extends View {
         this.currency = currency;
         error = false;
         touchedIndex = -1;
+        invalidate();
+    }
+
+    /** Used for the all-time chart. The others are green or red. */
+    void setCoinColor(int color) {
+        coinColor = color;
         invalidate();
     }
 
@@ -146,7 +152,7 @@ final class BitcoinChartView extends View {
         boolean positive = range == ChartRange.DAY && dayChangePositive != null
                 ? dayChangePositive
                 : points.get(points.size() - 1).price >= points.get(0).price;
-        int color = range == ChartRange.ALL ? ORANGE : (positive ? GREEN : RED);
+        int color = range == ChartRange.ALL ? coinColor : (positive ? GREEN : RED);
         linePaint.setColor(color);
         linePaint.setShadowLayer(dp(10), 0, dp(2), Color.argb(105,
                 Color.red(color), Color.green(color), Color.blue(color)));

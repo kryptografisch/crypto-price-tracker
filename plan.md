@@ -37,6 +37,10 @@ Nothing goes back upstream.
 ### App
 - Coin switch next to the EUR/USD switch. The chart follows the selected coin.
 - The ratio is a line of text, without its own chart.
+- With only one currency, the 24h change and the ratio share the row of the price.
+- Well-known coins have their own colour and, if there is a common one, their
+  currency sign. All others show their ticker symbol in a neutral colour. No logos
+  are downloaded.
 
 ### Widget
 - USD large, EUR small, ratio on its own line.
@@ -62,7 +66,7 @@ Nothing goes back upstream.
   only to an app that is already running, so neither is used as a trigger.
 
 ### Settings screen
-- Coins: search, add, remove, set the order, choose which are in the rotation
+- Coins: search, add, remove, set the order
 - Background fetch interval
 - Alerts
 

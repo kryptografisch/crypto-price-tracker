@@ -91,7 +91,7 @@ public class PriceFetcherTest {
     @Test
     public void fallbackRejectsAnotherCoinWithTheSameSymbol() throws Exception {
         coinGeckoDown = true;
-        Coin coin = new Coin("abc-token", "ABC", "ABC Token", true);
+        Coin coin = new Coin("abc-token", "ABC", "ABC Token");
         List<Coin> coins = Arrays.asList(Coin.BITCOIN, coin);
 
         assertNull(fetch(coins, PriceSnapshot.EMPTY, NOW).quote("abc-token"));

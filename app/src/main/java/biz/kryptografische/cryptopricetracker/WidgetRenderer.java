@@ -50,7 +50,7 @@ final class WidgetRenderer {
             setClickActions(context, views, id, coin);
             setCoin(views, coin);
             Quote quote = snapshot.quote(coin.id);
-            setPrices(context, views, quote, snapshot.eurPerUsd, preference);
+            setPrices(context, views, coin, quote, snapshot.eurPerUsd, preference);
             setStatus(context, views, quote, store.lastError());
             // Narrow widgets do not show the time, so an old price is dimmed as well.
             boolean outdated = quote != null
@@ -71,6 +71,7 @@ final class WidgetRenderer {
     private static void setCoin(RemoteViews views, Coin coin) {
         String sign = coin.sign();
         views.setTextViewText(R.id.coin_sign, sign);
+        views.setTextColor(R.id.coin_sign, coin.color());
         views.setTextViewTextSize(R.id.coin_sign, TypedValue.COMPLEX_UNIT_SP,
                 sign.length() == 1 ? 25 : sign.length() <= 4 ? 14 : 10);
     }
@@ -88,7 +89,7 @@ final class WidgetRenderer {
     }
 
     /** USD is the main price unless the user wants to see EUR only. */
-    private static void setPrices(Context context, RemoteViews views, Quote quote,
+    private static void setPrices(Context context, RemoteViews views, Coin coin, Quote quote,
                                   double eurPerUsd, CurrencyPreference preference) {
         boolean eurOnly = preference == CurrencyPreference.EUR;
         ChartCurrency main = eurOnly ? ChartCurrency.EUR : ChartCurrency.USD;
@@ -104,7 +105,7 @@ final class WidgetRenderer {
         views.setTextViewText(R.id.range, context.getString(R.string.widget_range,
                 formatCompact(high * rate), formatCompact(low * rate)));
         views.setImageViewBitmap(R.id.range_meter,
-                createRangeMeter(context, rangePosition(usd, high, low)));
+                createRangeMeter(context, rangePosition(usd, high, low), coin.color()));
         setChange(views, quote == null ? Double.NaN : quote.changePercent);
     }
 
@@ -165,7 +166,7 @@ final class WidgetRenderer {
         return (int) Math.round(Math.max(0.0, Math.min(1.0, position)) * 100.0);
     }
 
-    private static Bitmap createRangeMeter(Context context, int progress) {
+    private static Bitmap createRangeMeter(Context context, int progress, int color) {
         float density = context.getResources().getDisplayMetrics().density;
         int width = Math.max(1, Math.round(102f * density));
         int height = Math.max(1, Math.round(5f * density));
@@ -183,7 +184,7 @@ final class WidgetRenderer {
         paint.setColor(Color.rgb(48, 57, 70));
         canvas.drawLine(startX, centerY, endX, centerY, paint);
 
-        paint.setColor(ACCENT);
+        paint.setColor(color);
         paint.setStrokeWidth(Math.max(1f, 1.4f * density));
         canvas.drawLine(startX, centerY, markerX, centerY, paint);
         canvas.drawCircle(markerX, centerY, dotRadius, paint);

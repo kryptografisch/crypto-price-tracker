@@ -56,7 +56,6 @@
     </string-array>
     <string name="move_up">Move %1$s up</string>
     <string name="move_down">Move %1$s down</string>
-    <string name="show_coin">Show %1$s in the app and widgets</string>
     <string name="remove_coin">Remove %1$s</string>
     <string name="add_coin">Add %1$s</string>
     <string name="search">Search</string>

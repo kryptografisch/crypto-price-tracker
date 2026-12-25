@@ -17,7 +17,7 @@ import static org.junit.Assert.fail;
 public final class ChartDataClientTest {
     private static final long NOW = 1_800_000_000_000L;
     private static final long HOUR = 3_600_000L;
-    private static final Coin USER_COIN = new Coin("abc-token", "ABC", "ABC Token", true);
+    private static final Coin USER_COIN = new Coin("abc-token", "ABC", "ABC Token");
 
     @Rule
     public final TemporaryFolder folder = new TemporaryFolder();

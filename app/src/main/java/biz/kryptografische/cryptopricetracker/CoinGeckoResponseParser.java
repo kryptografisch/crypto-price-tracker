@@ -39,7 +39,7 @@ final class CoinGeckoResponseParser {
             JSONObject item = found.getJSONObject(index);
             coins.add(new Coin(item.getString("id"),
                     item.getString("symbol").toUpperCase(Locale.ROOT),
-                    item.getString("name"), true));
+                    item.getString("name")));
         }
         return coins;
     }

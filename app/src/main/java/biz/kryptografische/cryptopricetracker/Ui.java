@@ -59,10 +59,28 @@ final class Ui {
     }
 
     static void styleChoice(TextView button, boolean selected) {
+        styleChoice(button, selected, ACCENT_LIGHT, ACCENT);
+    }
+
+    /** Like the other choices, but in the colour of the coin. */
+    static void styleCoinChoice(TextView button, boolean selected, int coinColor) {
+        styleChoice(button, selected, blend(coinColor, Color.WHITE, 0.75f), coinColor);
+    }
+
+    private static void styleChoice(TextView button, boolean selected,
+                                    int startColor, int endColor) {
         button.setTextColor(selected ? TEXT_ON_ACCENT : TEXT_MUTED);
         button.setBackground(selected
-                ? ShapeFactory.roundedGradient(ACCENT_LIGHT, ACCENT, 11)
+                ? ShapeFactory.roundedGradient(startColor, endColor, 11)
                 : ShapeFactory.rounded(Color.TRANSPARENT, 11));
+    }
+
+    /** @param share how much of the colour is used, from 0 to 1 */
+    static int blend(int color, int base, float share) {
+        return Color.rgb(
+                Math.round(Color.red(base) + (Color.red(color) - Color.red(base)) * share),
+                Math.round(Color.green(base) + (Color.green(color) - Color.green(base)) * share),
+                Math.round(Color.blue(base) + (Color.blue(color) - Color.blue(base)) * share));
     }
 
     /** Square button with a border, showing a single symbol. */

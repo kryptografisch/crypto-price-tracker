@@ -2,7 +2,6 @@ package biz.kryptografische.cryptopricetracker;
 
 import android.app.Activity;
 import android.content.Context;
-import android.content.res.ColorStateList;
 import android.graphics.Typeface;
 import android.os.Bundle;
 import android.os.Handler;
@@ -16,7 +15,6 @@ import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
-import android.widget.Switch;
 import android.widget.TextView;
 
 import java.net.URLEncoder;
@@ -121,19 +119,6 @@ public final class SettingsActivity extends Activity {
                     () -> saveCoins(store.coins().withMoved(coin.id, -1)));
             addAction(row, "↓", R.string.move_down, coin, index < list.coins.size() - 1,
                     () -> saveCoins(store.coins().withMoved(coin.id, 1)));
-
-            Switch rotation = new Switch(this);
-            rotation.setContentDescription(getString(R.string.show_coin, coin.name));
-            rotation.setThumbTintList(ColorStateList.valueOf(
-                    coin.inRotation ? Ui.ACCENT : Ui.TEXT_MUTED));
-            rotation.setChecked(coin.inRotation);
-            // At least one coin must stay visible.
-            rotation.setEnabled(!coin.inRotation || list.rotation().size() > 1);
-            rotation.setAlpha(rotation.isEnabled() ? 1f : 0.35f);
-            rotation.setOnCheckedChangeListener((view, checked) ->
-                    saveCoins(store.coins().withRotation(coin.id, checked)));
-            row.addView(rotation);
-
             addAction(row, "✕", R.string.remove_coin, coin, list.coins.size() > 1,
                     () -> saveCoins(store.coins().withRemoved(coin.id)));
             coinRows.addView(row);
@@ -143,7 +128,7 @@ public final class SettingsActivity extends Activity {
     private View coinLabel(Coin coin) {
         LinearLayout label = new LinearLayout(this);
         label.setOrientation(LinearLayout.VERTICAL);
-        TextView symbol = Ui.text(this, coin.symbol, 14, Ui.TEXT_PRIMARY, Typeface.BOLD);
+        TextView symbol = Ui.text(this, coin.symbol, 14, coin.color(), Typeface.BOLD);
         TextView name = Ui.text(this, coin.name, 11, Ui.TEXT_MUTED, Typeface.NORMAL);
         for (TextView view : new TextView[]{symbol, name}) {
             view.setSingleLine(true);

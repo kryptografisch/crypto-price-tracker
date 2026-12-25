@@ -79,7 +79,7 @@ public final class MainActivity extends Activity {
     private TextView lowText;
     private TextView highText;
     private TextView footerText;
-    private View currencySelector;
+    private View heroCard;
     private BitcoinChartView chartView;
     private ProgressBar progress;
     private SeekBar zoomSlider;
@@ -176,11 +176,9 @@ public final class MainActivity extends Activity {
 
         View.OnClickListener showNextCoin = view ->
                 selectCoin(coinList.next(selectedCoin.id));
-        coinSign = text("", 25, BITCOIN, Typeface.BOLD);
+        coinSign = text("", 25, TEXT_PRIMARY, Typeface.BOLD);
         coinSign.setGravity(Gravity.CENTER);
         coinSign.setSingleLine(true);
-        coinSign.setBackground(ShapeFactory.roundedBorder(Color.rgb(32, 24, 16),
-                Color.rgb(110, 68, 24), 15, 1));
         coinSign.setContentDescription(getString(R.string.next_coin));
         coinSign.setOnClickListener(showNextCoin);
         row.addView(coinSign, new LinearLayout.LayoutParams(dp(46), dp(46)));
@@ -215,8 +213,7 @@ public final class MainActivity extends Activity {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setPadding(dp(20), dp(16), dp(20), dp(16));
-        card.setBackground(ShapeFactory.roundedGradient(
-                Color.rgb(44, 30, 18), Color.rgb(18, 22, 29), 22));
+        heroCard = card;
         LinearLayout.LayoutParams cardParams = wrapMatch();
         cardParams.topMargin = dp(18);
         card.setLayoutParams(cardParams);
@@ -230,10 +227,8 @@ public final class MainActivity extends Activity {
                 LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
         coinParams.rightMargin = dp(12);
         labelRow.addView(coinScroller, coinParams);
-        currencySelector = buildCurrencySelector();
-        currencySelector.setVisibility(currencyPreference == CurrencyPreference.BOTH
-                ? View.VISIBLE : View.GONE);
-        labelRow.addView(currencySelector);
+        boolean bothCurrencies = currencyPreference == CurrencyPreference.BOTH;
+        if (bothCurrencies) labelRow.addView(buildCurrencySelector());
         card.addView(labelRow);
 
         // Shrinks to fit, because prices of small coins have many digits.
@@ -242,16 +237,38 @@ public final class MainActivity extends Activity {
         priceText.setAutoSizeTextTypeUniformWithConfiguration(
                 16, 43, 1, TypedValue.COMPLEX_UNIT_SP);
         changeText = text("", 16, TEXT_MUTED, Typeface.BOLD);
-        card.addView(heroRow(priceText, dp(54), changeText), heroRowParams(9));
-
         alternatePriceText = text("", 16, TEXT_MUTED, Typeface.BOLD);
-        // Keeps its place when hidden, so that the ratio stays at the right edge.
-        alternatePriceText.setVisibility(currencyPreference == CurrencyPreference.BOTH
-                ? View.VISIBLE : View.INVISIBLE);
-        ratioText = text("", 13, TEXT_MUTED, Typeface.BOLD);
-        card.addView(heroRow(alternatePriceText, LinearLayout.LayoutParams.WRAP_CONTENT,
-                ratioText), heroRowParams(5));
+        ratioText = text("", bothCurrencies ? 13 : 11, TEXT_MUTED, Typeface.BOLD);
+        if (bothCurrencies) {
+            card.addView(heroRow(priceText, dp(54), changeText), heroRowParams(9));
+            card.addView(heroRow(alternatePriceText, LinearLayout.LayoutParams.WRAP_CONTENT,
+                    ratioText), heroRowParams(5));
+        } else {
+            card.addView(singleCurrencyRow(), heroRowParams(9));
+        }
         return card;
+    }
+
+    /** Price on the left, change and ratio stacked beside it in the same height. */
+    private View singleCurrencyRow() {
+        LinearLayout row = Ui.row(this);
+        row.setBaselineAligned(false);
+        priceText.setGravity(Gravity.CENTER_VERTICAL);
+        row.addView(priceText, new LinearLayout.LayoutParams(0, dp(54), 1f));
+
+        LinearLayout related = new LinearLayout(this);
+        related.setOrientation(LinearLayout.VERTICAL);
+        related.setGravity(Gravity.END);
+        changeText.setMaxLines(1);
+        ratioText.setMaxLines(1);
+        related.addView(changeText, wrapWrap());
+        LinearLayout.LayoutParams ratioParams = wrapWrap();
+        ratioParams.topMargin = dp(8);
+        related.addView(ratioText, ratioParams);
+        LinearLayout.LayoutParams relatedParams = wrapWrap();
+        relatedParams.leftMargin = dp(12);
+        row.addView(related, relatedParams);
+        return row;
     }
 
     /** Main value on the left, related value at the right edge on the same baseline. */
@@ -283,7 +300,7 @@ public final class MainActivity extends Activity {
 
     private View buildCoinSelector() {
         LinearLayout selector = selectorRow();
-        for (Coin coin : coinList.rotation()) {
+        for (Coin coin : coinList.coins) {
             TextView button = text(coin.symbol, 10, TEXT_MUTED, Typeface.BOLD);
             button.setGravity(Gravity.CENTER);
             button.setSingleLine(true);
@@ -548,9 +565,17 @@ public final class MainActivity extends Activity {
         String sign = selectedCoin.sign();
         coinSign.setText(sign);
         coinSign.setTextSize(sign.length() == 1 ? 25 : sign.length() <= 4 ? 13 : 9);
+        int color = selectedCoin.color();
+        coinSign.setTextColor(color);
+        coinSign.setBackground(ShapeFactory.roundedBorder(
+                Ui.blend(color, BACKGROUND, 0.1f), Ui.blend(color, BACKGROUND, 0.43f), 15, 1));
         coinName.setText(selectedCoin.name);
+        heroCard.setBackground(ShapeFactory.roundedGradient(
+                Ui.blend(color, BACKGROUND, 0.15f), Color.rgb(18, 22, 29), 22));
+        chartView.setCoinColor(color);
         for (Map.Entry<String, TextView> entry : coinButtons.entrySet()) {
-            styleSelectorButton(entry.getValue(), entry.getKey().equals(selectedCoin.id));
+            Ui.styleCoinChoice(entry.getValue(),
+                    entry.getKey().equals(selectedCoin.id), color);
         }
     }
 
@@ -574,15 +599,8 @@ public final class MainActivity extends Activity {
     private void updateCurrencyButtons() {
         for (ChartCurrency currency : ChartCurrency.values()) {
             TextView button = currencyButtons.get(currency);
-            if (button != null) styleSelectorButton(button, currency == selectedCurrency);
+            if (button != null) Ui.styleChoice(button, currency == selectedCurrency);
         }
-    }
-
-    private void styleSelectorButton(TextView button, boolean selected) {
-        button.setTextColor(selected ? Color.rgb(20, 16, 12) : TEXT_MUTED);
-        button.setBackground(selected
-                ? ShapeFactory.roundedGradient(Color.rgb(255, 177, 66), BITCOIN, 11)
-                : ShapeFactory.rounded(Color.TRANSPARENT, 11));
     }
 
     private static String chartKey(Coin coin, ChartCurrency currency, ChartRange range) {
