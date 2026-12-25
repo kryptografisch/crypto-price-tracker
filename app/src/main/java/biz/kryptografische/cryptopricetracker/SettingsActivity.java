@@ -1,7 +1,9 @@
 package biz.kryptografische.cryptopricetracker;
 
 import android.app.Activity;
+import android.content.Context;
 import android.content.Intent;
+import android.graphics.Bitmap;
 import android.graphics.Typeface;
 import android.os.Bundle;
 import android.os.Handler;
@@ -11,6 +13,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -69,6 +72,19 @@ public final class SettingsActivity extends Activity {
     }
 
     @Override
+    protected void onStart() {
+        super.onStart();
+        // Shows the logo of a new coin as soon as it is there.
+        store.observeSnapshot(this::renderCoins);
+    }
+
+    @Override
+    protected void onStop() {
+        store.stopObserving();
+        super.onStop();
+    }
+
+    @Override
     protected void onResume() {
         super.onResume();
         renderAlertCount();
@@ -88,6 +104,7 @@ public final class SettingsActivity extends Activity {
         for (int index = 0; index < list.coins.size(); index++) {
             Coin coin = list.coins.get(index);
             LinearLayout row = Ui.row(this);
+            addLogo(row, coin);
             Ui.addLabel(row, coin.symbol, coin.color(), coin.name);
             Ui.addAction(row, "↑", getString(R.string.move_up, coin.name), index > 0,
                     () -> saveCoins(store.coins().withMoved(coin.id, -1)));
@@ -99,9 +116,36 @@ public final class SettingsActivity extends Activity {
                     () -> {
                         saveCoins(store.coins().withRemoved(coin.id));
                         CoinLogos.delete(this, coin);
+                        store.saveLogoOnCircle(coin.id, false);
                     });
             coinRows.addView(row);
         }
+    }
+
+    /** Currency sign, or the logo, which changes its background when tapped. */
+    private void addLogo(LinearLayout row, Coin coin) {
+        LinearLayout.LayoutParams params =
+                new LinearLayout.LayoutParams(Ui.dp(this, 48), Ui.dp(this, 52));
+        // The space stays empty until the logo is downloaded.
+        Bitmap logo = CoinLogos.load(this, coin);
+        if (logo == null) {
+            TextView sign = Ui.text(this, coin.hasSign() ? coin.sign() : "", 22,
+                    coin.color(), Typeface.BOLD);
+            sign.setGravity(Gravity.CENTER);
+            sign.setPadding(0, 0, Ui.dp(this, 12), 0);
+            row.addView(sign, params);
+            return;
+        }
+        ImageView image = new ImageView(this);
+        image.setImageBitmap(logo);
+        image.setPadding(0, Ui.dp(this, 8), Ui.dp(this, 12), Ui.dp(this, 8));
+        image.setContentDescription(getString(R.string.change_logo, coin.name));
+        image.setOnClickListener(view -> {
+            store.saveLogoOnCircle(coin.id, !store.isLogoOnCircle(coin.id));
+            image.setImageBitmap(CoinLogos.load(this, coin));
+            WidgetRenderer.renderAll(this);
+        });
+        row.addView(image, params);
     }
 
     private void saveCoins(CoinList coins) {
@@ -197,8 +241,15 @@ public final class SettingsActivity extends Activity {
                         saveCoins(store.coins().withAdded(coin));
                         searchField.setText("");
                         searchResults.removeAllViews();
+                        fetchNewCoin();
                     });
             searchResults.addView(row);
         }
+    }
+
+    /** Gets the price and the logo right away. */
+    private void fetchNewCoin() {
+        Context context = getApplicationContext();
+        new Thread(() -> PriceUpdater.update(context, true), "new-coin").start();
     }
 }

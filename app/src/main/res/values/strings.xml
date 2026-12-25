@@ -70,6 +70,7 @@
     <string name="move_up">Move %1$s up</string>
     <string name="move_down">Move %1$s down</string>
     <string name="remove_coin">Remove %1$s</string>
+    <string name="change_logo">Change the logo background of %1$s</string>
     <string name="add_coin">Add %1$s</string>
     <string name="search">Search</string>
     <string name="search_hint">Add a coin …</string>

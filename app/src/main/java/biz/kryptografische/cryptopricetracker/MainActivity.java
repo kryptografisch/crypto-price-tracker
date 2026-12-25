@@ -123,6 +123,8 @@ public final class MainActivity extends Activity {
             showCoinSign();
             renderStoredPrice();
         });
+        // The logo can have changed in the meantime.
+        showCoinSign();
     }
 
     @Override

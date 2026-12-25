@@ -68,6 +68,7 @@
     <string name="move_up">%1$s nach oben</string>
     <string name="move_down">%1$s nach unten</string>
     <string name="remove_coin">%1$s entfernen</string>
+    <string name="change_logo">Logo-Hintergrund von %1$s ändern</string>
     <string name="add_coin">%1$s hinzufügen</string>
     <string name="search">Suchen</string>
     <string name="search_hint">Coin hinzufügen …</string>
