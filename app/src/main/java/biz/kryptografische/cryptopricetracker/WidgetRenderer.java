@@ -28,6 +28,8 @@ final class WidgetRenderer {
     private static final int DIMMED = Color.rgb(120, 129, 141);
     /** Same as in the layout. */
     private static final int SECONDARY = Color.rgb(166, 175, 186);
+    /** About three cells. */
+    private static final int LIMITS_ON_TOP_MIN_WIDTH_DP = 200;
     private static final int DETAILS_MIN_WIDTH_DP = 280;
     private static final int STATUS_MIN_WIDTH_DP = 325;
     private static final long FRESH_AGE_MS = 20L * 60L * 1000L;
@@ -83,17 +85,19 @@ final class WidgetRenderer {
                     ratioAlert == null ? Color.WHITE : alertColor(ratioAlert));
             views.setTextColor(R.id.ratio_compact,
                     ratioAlert == null ? SECONDARY : alertColor(ratioAlert));
-            setReachedLimits(views, priceAlert, ratioAlert, showDetails);
+            boolean limitsOnTop = width == 0 || width >= LIMITS_ON_TOP_MIN_WIDTH_DP;
+            setReachedLimits(views, priceAlert, ratioAlert, limitsOnTop, showDetails);
             manager.updateAppWidget(id, views);
         }
     }
 
     /**
-     * Shows the limits that were reached, for example "▲ $49,340". A narrow widget has
-     * no height left for another line, so there they replace the second price.
+     * Shows the limits that were reached, for example "▲ $49,340", above or below the
+     * large price. Without the details the ratio is below the prices as well, which
+     * leaves no height for another line, so the limits replace the second price.
      */
     private static void setReachedLimits(RemoteViews views, Alert priceAlert, Alert ratioAlert,
-                                         boolean showDetails) {
+                                         boolean onTop, boolean showDetails) {
         SpannableStringBuilder limits = new SpannableStringBuilder();
         for (Alert alert : new Alert[]{priceAlert, ratioAlert}) {
             if (alert == null) continue;
@@ -105,9 +109,9 @@ final class WidgetRenderer {
         boolean reached = limits.length() > 0;
         views.setTextViewText(R.id.reached, limits);
         views.setTextViewText(R.id.reached_compact, limits);
-        views.setViewVisibility(R.id.reached, reached ? View.VISIBLE : View.GONE);
+        views.setViewVisibility(R.id.reached, reached && onTop ? View.VISIBLE : View.GONE);
         views.setViewVisibility(R.id.reached_compact,
-                reached && !showDetails ? View.VISIBLE : View.GONE);
+                reached && !onTop ? View.VISIBLE : View.GONE);
         if (reached && !showDetails) {
             views.setViewVisibility(R.id.price_secondary, View.GONE);
         }

@@ -72,6 +72,20 @@
         android:gravity="center_vertical"
         android:orientation="vertical">
 
+        <!-- Limits of reached alerts. The smallest widgets use reached_compact. -->
+        <TextView
+            android:id="@+id/reached"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:fontFamily="@font/space_grotesk_bold"
+            android:fontFeatureSettings="tnum"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+
         <!-- Shrinks to fit narrow widgets and prices with many digits. -->
         <TextView
             android:id="@+id/price_main"
@@ -156,20 +170,6 @@
             android:textColor="#FFFFFF"
             android:textSize="10sp"
             android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/reached"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:ellipsize="end"
-            android:fontFamily="@font/space_grotesk_bold"
-            android:fontFeatureSettings="tnum"
-            android:includeFontPadding="false"
-            android:maxLines="1"
-            android:textSize="10sp"
-            android:textStyle="bold"
-            android:visibility="gone" />
 
         <TextView
             android:id="@+id/range"
