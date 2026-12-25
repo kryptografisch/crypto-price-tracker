@@ -19,19 +19,18 @@ final class Coin {
         return id.equals(BITCOIN.id);
     }
 
-    /** Currency sign if there is a common one, otherwise the ticker symbol. */
+    /** Currency sign, or the ticker symbol for coins that are shown with their logo. */
     String sign() {
         switch (id) {
             case "bitcoin": return "₿";
             case "litecoin": return "Ł";
             case "dogecoin": return "Ð";
-            case "ethereum": return "Ξ";
-            case "cardano": return "₳";
-            case "monero": return "ɱ";
-            case "solana": return "◎";
-            case "tether": return "₮";
             default: return symbol;
         }
+    }
+
+    boolean hasSign() {
+        return !sign().equals(symbol);
     }
 
     /**

@@ -1,8 +1,7 @@
 package biz.kryptografische.cryptopricetracker;
 
-import java.io.BufferedReader;
+import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
@@ -14,13 +13,24 @@ final class HttpClient {
 
     static String get(String endpoint, int connectTimeoutMillis, int readTimeoutMillis)
             throws Exception {
+        return new String(request(endpoint, "application/json",
+                connectTimeoutMillis, readTimeoutMillis), StandardCharsets.UTF_8);
+    }
+
+    static byte[] getBytes(String endpoint, int connectTimeoutMillis, int readTimeoutMillis)
+            throws Exception {
+        return request(endpoint, "*/*", connectTimeoutMillis, readTimeoutMillis);
+    }
+
+    private static byte[] request(String endpoint, String accept, int connectTimeoutMillis,
+                                  int readTimeoutMillis) throws Exception {
         HttpURLConnection connection = null;
         try {
             connection = (HttpURLConnection) new URL(endpoint).openConnection();
             connection.setRequestMethod("GET");
             connection.setConnectTimeout(connectTimeoutMillis);
             connection.setReadTimeout(readTimeoutMillis);
-            connection.setRequestProperty("Accept", "application/json");
+            connection.setRequestProperty("Accept", accept);
             connection.setRequestProperty("User-Agent", USER_AGENT);
 
             int status = connection.getResponseCode();
@@ -33,13 +43,13 @@ final class HttpClient {
         }
     }
 
-    private static String readFully(InputStream stream) throws Exception {
-        StringBuilder result = new StringBuilder();
-        try (BufferedReader reader = new BufferedReader(new InputStreamReader(
-                stream, StandardCharsets.UTF_8))) {
-            String line;
-            while ((line = reader.readLine()) != null) result.append(line);
+    private static byte[] readFully(InputStream stream) throws Exception {
+        ByteArrayOutputStream result = new ByteArrayOutputStream();
+        byte[] buffer = new byte[8192];
+        try (InputStream input = stream) {
+            int count;
+            while ((count = input.read(buffer)) >= 0) result.write(buffer, 0, count);
         }
-        return result.toString();
+        return result.toByteArray();
     }
 }

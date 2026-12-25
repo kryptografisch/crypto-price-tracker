@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.ColorStateList;
+import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.os.Bundle;
@@ -14,7 +15,9 @@ import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
+import android.widget.FrameLayout;
 import android.widget.HorizontalScrollView;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.SeekBar;
@@ -70,6 +73,7 @@ public final class MainActivity extends Activity {
     private Coin selectedCoin;
     private long chartsLoadedAt;
     private TextView coinSign;
+    private ImageView coinLogo;
     private TextView coinName;
     private TextView priceText;
     private TextView ratioText;
@@ -115,7 +119,10 @@ public final class MainActivity extends Activity {
     @Override
     protected void onStart() {
         super.onStart();
-        store.observeSnapshot(this::renderStoredPrice);
+        store.observeSnapshot(() -> {
+            showCoinSign();
+            renderStoredPrice();
+        });
     }
 
     @Override
@@ -179,9 +186,14 @@ public final class MainActivity extends Activity {
         coinSign = text("", 25, TEXT_PRIMARY, Typeface.BOLD);
         coinSign.setGravity(Gravity.CENTER);
         coinSign.setSingleLine(true);
-        coinSign.setContentDescription(getString(R.string.next_coin));
-        coinSign.setOnClickListener(showNextCoin);
-        row.addView(coinSign, new LinearLayout.LayoutParams(dp(46), dp(46)));
+        coinLogo = new ImageView(this);
+        coinLogo.setPadding(dp(8), dp(8), dp(8), dp(8));
+        FrameLayout badge = new FrameLayout(this);
+        badge.addView(coinSign);
+        badge.addView(coinLogo);
+        badge.setContentDescription(getString(R.string.next_coin));
+        badge.setOnClickListener(showNextCoin);
+        row.addView(badge, new LinearLayout.LayoutParams(dp(46), dp(46)));
 
         LinearLayout names = new LinearLayout(this);
         names.setOrientation(LinearLayout.VERTICAL);
@@ -561,10 +573,17 @@ public final class MainActivity extends Activity {
         refreshPriceInBackground();
     }
 
-    private void showSelectedCoin() {
-        String sign = selectedCoin.sign();
+    /** Logo if there is one, otherwise the sign or ticker symbol. */
+    private void showCoinSign() {
+        Bitmap logo = CoinLogos.load(this, selectedCoin);
+        coinLogo.setImageBitmap(logo);
+        String sign = logo == null ? selectedCoin.sign() : "";
         coinSign.setText(sign);
         coinSign.setTextSize(sign.length() == 1 ? 25 : sign.length() <= 4 ? 13 : 9);
+    }
+
+    private void showSelectedCoin() {
+        showCoinSign();
         int color = selectedCoin.color();
         coinSign.setTextColor(color);
         coinSign.setBackground(ShapeFactory.roundedBorder(

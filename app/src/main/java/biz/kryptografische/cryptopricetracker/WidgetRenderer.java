@@ -55,7 +55,7 @@ final class WidgetRenderer {
             Coin coin = coins.resolve(store.widgetCoinId(id));
             RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.bitcoin_widget);
             setClickActions(context, views, id, coin);
-            setCoin(views, coin);
+            setCoin(context, views, coin);
             Quote quote = snapshot.quote(coin.id);
             setPrices(context, views, coin, quote, snapshot.eurPerUsd, preference);
             // The widget does not show the time, so an old price is dimmed as well.
@@ -113,7 +113,11 @@ final class WidgetRenderer {
         return reached.above ? POSITIVE : NEGATIVE;
     }
 
-    private static void setCoin(RemoteViews views, Coin coin) {
+    private static void setCoin(Context context, RemoteViews views, Coin coin) {
+        Bitmap logo = CoinLogos.load(context, coin);
+        if (logo != null) views.setImageViewBitmap(R.id.coin_logo, logo);
+        views.setViewVisibility(R.id.coin_logo, logo == null ? View.GONE : View.VISIBLE);
+        views.setViewVisibility(R.id.coin_sign, logo == null ? View.VISIBLE : View.GONE);
         String sign = coin.sign();
         views.setTextViewText(R.id.coin_sign, sign);
         views.setTextColor(R.id.coin_sign, coin.color());

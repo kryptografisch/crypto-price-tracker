@@ -3,6 +3,7 @@ package biz.kryptografische.cryptopricetracker;
 import org.json.JSONObject;
 
 import java.net.URLEncoder;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -24,6 +25,7 @@ final class PriceFetcher {
     private static final long EUR_RATE_MAX_AGE_MS = 24L * 60L * 60L * 1000L;
 
     private final Http http;
+    private Map<String, String> logoUrls = Collections.emptyMap();
 
     PriceFetcher(Http http) {
         this.http = http;
@@ -32,12 +34,18 @@ final class PriceFetcher {
     PriceSnapshot fetch(List<Coin> coins, PriceSnapshot previous, long now) throws Exception {
         Map<String, Quote> quotes;
         try {
-            quotes = CoinGeckoResponseParser.parseMarkets(
-                    http.get(COINGECKO_MARKETS + joinIds(coins)), now);
+            String markets = http.get(COINGECKO_MARKETS + joinIds(coins));
+            quotes = CoinGeckoResponseParser.parseMarkets(markets, now);
+            logoUrls = CoinGeckoResponseParser.parseLogoUrls(markets);
         } catch (Exception primaryError) {
             quotes = fetchFromCoinbase(coins, previous, now, primaryError);
         }
         return updateEurRate(previous.merge(quotes, coins), now);
+    }
+
+    /** Logo addresses by coin ID from the last fetch. Empty if the fallback was used. */
+    Map<String, String> logoUrls() {
+        return logoUrls;
     }
 
     private Map<String, Quote> fetchFromCoinbase(List<Coin> coins, PriceSnapshot previous,

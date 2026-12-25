@@ -37,13 +37,18 @@ final class PriceUpdater {
                 WidgetRenderer.renderAll(context);
                 return true;
             }
-            request = new FutureTask<>(
-                    () -> new PriceFetcher(PriceUpdater::get).fetch(coins, previous, now));
+            PriceFetcher fetcher = new PriceFetcher(PriceUpdater::get);
+            request = new FutureTask<>(() -> fetcher.fetch(coins, previous, now));
             new Thread(request, "price-http").start();
             PriceSnapshot updated = request.get(TOTAL_TIMEOUT_SECONDS, TimeUnit.SECONDS);
             store.saveSnapshot(updated);
             WidgetRenderer.renderAll(context);
             AlertNotifier.check(context, updated);
+            // Last, so that prices and alerts never wait for images.
+            if (CoinLogos.downloadMissing(context, coins, fetcher.logoUrls())) {
+                store.saveLogosChanged(now);
+                WidgetRenderer.renderAll(context);
+            }
             return true;
         } catch (TimeoutException error) {
             request.cancel(true);

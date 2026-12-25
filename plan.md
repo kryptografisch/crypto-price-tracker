@@ -38,9 +38,12 @@ Nothing goes back upstream.
 - Coin switch next to the EUR/USD switch. The chart follows the selected coin.
 - The ratio is a line of text, without its own chart.
 - With only one currency, the 24h change and the ratio share the row of the price.
-- Well-known coins have their own colour and, if there is a common one, their
-  currency sign. All others show their ticker symbol in a neutral colour. No logos
-  are downloaded.
+- BTC, LTC and DOGE show their currency sign. All other coins show their CoinGecko
+  logo, or the ticker symbol until it is loaded. CoinGecko's Litecoin logo is grey,
+  so the sign is kept in blue.
+- The logo address is part of the price response. Each logo is downloaded once
+  (8-21 KB for the two checked) and kept in the cache.
+- Well-known coins have their own colour, all others a neutral one.
 
 ### Widget
 - USD large, EUR small, ratio on its own line.

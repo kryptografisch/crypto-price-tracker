@@ -40,7 +40,7 @@ This runs the tests and lint, then writes a debug APK to `dist/`.
 
 ## Data sources
 
-Prices come from CoinGecko, with Coinbase as fallback. Charts use Coinbase,
+Prices and coin logos come from CoinGecko, with Coinbase as fallback for prices. Charts use Coinbase,
 Blockchain.com and Kraken, with CoinGecko as fallback. EUR values are converted
 from USD with daily exchange rates from Frankfurter. All are public endpoints
 that need no API key.

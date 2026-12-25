@@ -40,6 +40,18 @@ public class CoinGeckoResponseParserTest {
     }
 
     @Test
+    public void findsLogosInThePriceResponse() throws Exception {
+        String json = "[{\"id\":\"solana\",\"image\":\"https://example.com/solana.png?1\"},"
+                + "{\"id\":\"a\",\"image\":\"missing_large.png\"},"
+                + "{\"id\":\"b\",\"image\":null},{\"id\":\"c\"}]";
+
+        Map<String, String> urls = CoinGeckoResponseParser.parseLogoUrls(json);
+
+        assertEquals(1, urls.size());
+        assertEquals("https://example.com/solana.png?1", urls.get("solana"));
+    }
+
+    @Test
     public void parsesSearchResultsUpToTheLimit() throws Exception {
         String json = "{\"coins\":["
                 + "{\"id\":\"dogecoin\",\"name\":\"Dogecoin\",\"symbol\":\"doge\","

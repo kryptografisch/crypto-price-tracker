@@ -31,6 +31,19 @@ final class CoinGeckoResponseParser {
         return quotes;
     }
 
+    /** Logo addresses by coin ID, from the same response as the prices. */
+    static Map<String, String> parseLogoUrls(String json) throws Exception {
+        JSONArray markets = new JSONArray(json);
+        Map<String, String> urls = new HashMap<>();
+        for (int index = 0; index < markets.length(); index++) {
+            JSONObject market = markets.getJSONObject(index);
+            String url = market.optString("image");
+            // Coins without a logo have a placeholder that is not an address.
+            if (url.startsWith("https://")) urls.put(market.getString("id"), url);
+        }
+        return urls;
+    }
+
     /** Coins matching a search, the largest first. */
     static List<Coin> parseSearch(String json, int limit) throws Exception {
         JSONArray found = new JSONObject(json).getJSONArray("coins");

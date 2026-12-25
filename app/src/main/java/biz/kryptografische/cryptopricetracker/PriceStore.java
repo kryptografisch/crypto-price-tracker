@@ -12,7 +12,8 @@ final class PriceStore {
     private static final String ALERTS = "alerts";
     private static final Object ALERTS_LOCK = new Object();
     private static final String SNAPSHOT = "snapshot";
-    private static final String CURRENCY_PREFERENCE = "currency_preference";
+    private static final String LOGOS_CHANGED = "logos_changed";
+    private static final String CURRENCY_PREFERENCE ="currency_preference";
 
     /** Android runs periodic work at most every 15 minutes. */
     static final Integer[] INTERVALS_MINUTES = {15, 30, 60, 180};
@@ -77,6 +78,11 @@ final class PriceStore {
         prefs.edit().putString(SNAPSHOT, snapshot.toJson()).apply();
     }
 
+    /** Tells the app that new logos can be shown. */
+    void saveLogosChanged(long now) {
+        prefs.edit().putLong(LOGOS_CHANGED, now).apply();
+    }
+
     /** The coin last shown in the app. */
     String appCoinId() {
         return prefs.getString(APP_COIN, null);
@@ -102,14 +108,14 @@ final class PriceStore {
     }
 
     /**
-     * Runs the action on the main thread whenever new prices are stored, until
+     * Runs the action on the main thread whenever new prices or logos are stored, until
      * {@link #stopObserving()} is called.
      */
     void observeSnapshot(Runnable action) {
         stopObserving();
         // Android keeps only a weak reference, so the field is needed.
         listener = (changed, key) -> {
-            if (SNAPSHOT.equals(key)) action.run();
+            if (SNAPSHOT.equals(key) || LOGOS_CHANGED.equals(key)) action.run();
         };
         prefs.registerOnSharedPreferenceChangeListener(listener);
     }

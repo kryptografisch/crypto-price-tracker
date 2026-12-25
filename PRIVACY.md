@@ -20,12 +20,14 @@ The app collects, stores, transmits, or shares **no personal data whatsoever**.
 The app only makes anonymous HTTPS requests to public market-data endpoints
 to fetch prices, price history and exchange rates:
 
-- CoinGecko (api.coingecko.com): prices and charts
+- CoinGecko (api.coingecko.com): prices, charts and coin search
+- CoinGecko (coin-images.coingecko.com): coin logos
 - Coinbase (api.exchange.coinbase.com): prices and charts
 - Kraken (api.kraken.com) and Blockchain.com (api.blockchain.info): charts
 - Frankfurter (api.frankfurter.dev): exchange rates
 
-The requests contain the names of the coins shown in the app.
+The requests contain the names of the coins shown in the app and what you type
+when you search for a coin.
 
 These requests contain no personal identifiers beyond what any HTTPS request
 technically exposes (IP address, standard headers) and are governed by the
