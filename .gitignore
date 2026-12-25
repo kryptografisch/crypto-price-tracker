@@ -1,9 +1,15 @@
+# Build output
 .gradle/
+build/
+dist/
+
+# Local files
 .idea/
 local.properties
-build/
-app/build/
+tmp/
 tools/
+
+# Signing keys
 *.jks
 *.keystore
-signing/signing.properties
+signing/

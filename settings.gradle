@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "BitcoinTickerWidget"
+rootProject.name = "crypto-price-tracker"
 include ':app'
