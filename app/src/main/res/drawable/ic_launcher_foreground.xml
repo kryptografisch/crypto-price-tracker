@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The line of assets/icon.svg. It goes beyond the edge of any icon shape. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="432"
+    android:viewportHeight="432">
+    <path
+        android:pathData="M36,352L189,211L240,235L400,75"
+        android:strokeWidth="34"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineJoin="round" />
+</vector>

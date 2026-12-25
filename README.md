@@ -3,7 +3,12 @@
 A small Android app and home screen widget for crypto prices. No ads, no
 account, no tracking.
 
-> **Status:** early development, no release yet.
+## Install
+
+Download the APK from the
+[latest release](https://github.com/kryptografisch/crypto-price-tracker/releases/latest),
+or add `https://github.com/kryptografisch/crypto-price-tracker` to
+[Obtainium](https://github.com/ImranR98/Obtainium) to get updates as well.
 
 ## Features
 

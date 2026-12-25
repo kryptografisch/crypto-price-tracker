@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="288" height="288" viewBox="72 72 288 288">
+  <!-- The app icon as phones with round icons show it. Transparent around the circle. -->
+  <clipPath id="circle">
+    <circle cx="216" cy="216" r="144"/>
+  </clipPath>
+  <g clip-path="url(#circle)">
+    <circle cx="216" cy="216" r="144" fill="#EFAA3A"/>
+    <path
+      d="M36 352 L189 211 L240 235 L400 75"
+      fill="none"
+      stroke="#FFFFFF"
+      stroke-width="34"
+      stroke-linejoin="round"
+    />
+  </g>
+</svg>
