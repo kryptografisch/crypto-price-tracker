@@ -22,7 +22,9 @@ final class WidgetRenderer {
     private static final int NEGATIVE = Color.rgb(255, 94, 94);
     private static final int NEUTRAL = Color.rgb(183, 190, 200);
     private static final int ACCENT = Color.rgb(247, 147, 26);
-    private static final int REFRESHING = Color.rgb(90, 99, 111);
+    private static final int DIMMED = Color.rgb(120, 129, 141);
+    private static final int DETAILS_MIN_WIDTH_DP = 280;
+    private static final int STATUS_MIN_WIDTH_DP = 325;
     private static final long FRESH_AGE_MS = 20L * 60L * 1000L;
     private static final long AGING_AGE_MS = 60L * 60L * 1000L;
 
@@ -34,7 +36,7 @@ final class WidgetRenderer {
         renderCached(context, manager, manager.getAppWidgetIds(component), false);
     }
 
-    /** @param refreshing dims the refresh symbol until the next render */
+    /** @param refreshing dims the price until the next render */
     static void renderCached(Context context, AppWidgetManager manager,
                              int[] ids, boolean refreshing) {
         PriceStore store = new PriceStore(context);
@@ -47,10 +49,21 @@ final class WidgetRenderer {
             RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.bitcoin_widget);
             setClickActions(context, views, id, coin);
             setCoin(views, coin);
-            setRatio(views, coins.ratioCoin(coin), snapshot);
-            setPrices(context, views, snapshot.quote(coin.id), snapshot.eurPerUsd, preference);
-            setStatus(context, views, snapshot.quote(coin.id), store.lastError());
-            views.setTextColor(R.id.refresh_symbol, refreshing ? REFRESHING : ACCENT);
+            Quote quote = snapshot.quote(coin.id);
+            setPrices(context, views, quote, snapshot.eurPerUsd, preference);
+            setStatus(context, views, quote, store.lastError());
+            // Narrow widgets do not show the time, so an old price is dimmed as well.
+            boolean outdated = quote != null
+                    && System.currentTimeMillis() - quote.updatedAt > AGING_AGE_MS;
+            views.setTextColor(R.id.price_main, refreshing || outdated ? DIMMED : Color.WHITE);
+
+            int width = manager.getAppWidgetOptions(id).getInt(
+                    AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0);
+            boolean showDetails = width == 0 || width >= DETAILS_MIN_WIDTH_DP;
+            boolean showStatus = width == 0 || width >= STATUS_MIN_WIDTH_DP;
+            views.setViewVisibility(R.id.details, showDetails ? View.VISIBLE : View.GONE);
+            views.setViewVisibility(R.id.status_panel, showStatus ? View.VISIBLE : View.GONE);
+            setRatio(views, coins.ratioCoin(coin), snapshot, showDetails);
             manager.updateAppWidget(id, views);
         }
     }
@@ -62,12 +75,16 @@ final class WidgetRenderer {
                 sign.length() == 1 ? 25 : sign.length() <= 4 ? 14 : 10);
     }
 
-    private static void setRatio(RemoteViews views, Coin ratioCoin, PriceSnapshot snapshot) {
+    /** Below the prices in a narrow widget, otherwise in the details beside them. */
+    private static void setRatio(RemoteViews views, Coin ratioCoin, PriceSnapshot snapshot,
+                                 boolean showDetails) {
+        String ratio = ratioCoin == null ? "" : ratioCoin.symbol + "/BTC "
+                + Numbers.format(snapshot.btcRatio(ratioCoin.id), Locale.getDefault());
+        views.setTextViewText(R.id.ratio, ratio);
+        views.setTextViewText(R.id.ratio_compact, ratio);
         views.setViewVisibility(R.id.ratio, ratioCoin == null ? View.GONE : View.VISIBLE);
-        if (ratioCoin != null) {
-            views.setTextViewText(R.id.ratio, ratioCoin.symbol + "/BTC "
-                    + Numbers.format(snapshot.btcRatio(ratioCoin.id), Locale.getDefault()));
-        }
+        views.setViewVisibility(R.id.ratio_compact,
+                ratioCoin == null || showDetails ? View.GONE : View.VISIBLE);
     }
 
     /** USD is the main price unless the user wants to see EUR only. */
@@ -107,7 +124,7 @@ final class WidgetRenderer {
 
     private static void setClickActions(Context context, RemoteViews views, int widgetId,
                                         Coin coin) {
-        views.setOnClickPendingIntent(R.id.refresh_panel,
+        views.setOnClickPendingIntent(R.id.price_main,
                 broadcast(context, BitcoinWidgetProvider.ACTION_REFRESH, widgetId));
         views.setOnClickPendingIntent(R.id.coin_panel,
                 broadcast(context, BitcoinWidgetProvider.ACTION_NEXT_COIN, widgetId));

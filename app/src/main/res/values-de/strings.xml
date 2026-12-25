@@ -3,7 +3,6 @@
     <string name="empty_eur">— €</string>
     <string name="empty_usd">— $</string>
     <string name="widget_description">Krypto-Kurse in USD und EUR, ohne Werbung</string>
-    <string name="refresh">Kurse aktualisieren</string>
     <string name="market_overview">MARKTÜBERSICHT</string>
     <string name="public_market_data">Öffentliche Marktdaten  ·  keine Anmeldung</string>
     <string name="updated_market_data">Aktualisiert %1$s  ·  öffentliche Marktdaten</string>

@@ -12,7 +12,7 @@ account, no tracking.
 - Price ratio to BTC, for example LTC/BTC
 - Charts from 1 hour to all time
 - Home screen widget with price, ratio, 24-hour change and 24-hour high/low; tap
-  the coin to switch to the next one
+  the coin for the next one, the price to refresh, anything else to open the app
 - Background updates every 15 minutes to 3 hours while the phone is in use, when
   Android allows it
 - English and German

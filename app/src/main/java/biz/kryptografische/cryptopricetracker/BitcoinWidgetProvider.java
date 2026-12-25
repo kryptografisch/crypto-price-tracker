@@ -4,6 +4,7 @@ import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
 import android.content.Context;
 import android.content.Intent;
+import android.os.Bundle;
 
 public final class BitcoinWidgetProvider extends AppWidgetProvider {
     static final String ACTION_REFRESH =
@@ -41,6 +42,13 @@ public final class BitcoinWidgetProvider extends AppWidgetProvider {
         } else {
             super.onReceive(context, intent);
         }
+    }
+
+    @Override
+    public void onAppWidgetOptionsChanged(Context context, AppWidgetManager manager,
+                                          int appWidgetId, Bundle newOptions) {
+        // Resized: the layout depends on the width.
+        render(context, manager, new int[]{appWidgetId}, false);
     }
 
     @Override

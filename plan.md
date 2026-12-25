@@ -41,7 +41,10 @@ Nothing goes back upstream.
 ### Widget
 - USD large, EUR small, ratio on its own line.
 - Ratio is coin/BTC. When BTC is shown: first other coin in the list / BTC.
-- No swiping: launchers use horizontal swipes to change pages.
+- Tap the coin: next coin. Tap the large price: refresh. Tap anything else: app.
+- The large price is grey while refreshing and when it is over an hour old.
+- Narrow widgets show the ratio below the prices and leave out high/low and time.
+- No swiping or long press: launchers use them to change pages and move widgets.
 
 ### Fetching
 - One request per refresh for all coins, in USD. The ratio is calculated

@@ -4,11 +4,9 @@
     <string name="widget_description">Crypto prices in USD and EUR, without ads</string>
     <string name="empty_eur">€ —</string>
     <string name="empty_usd">$ —</string>
-    <string name="refresh_symbol" translatable="false">↻</string>
     <string name="bitcoin_symbol" translatable="false">₿</string>
     <string name="updating_short" translatable="false">…</string>
     <string name="next_coin">Show next coin</string>
-    <string name="refresh">Refresh prices</string>
     <string name="market_overview">MARKET OVERVIEW</string>
     <string name="public_market_data">Public market data  ·  no sign-in</string>
     <string name="updated_market_data">Updated %1$s  ·  public market data</string>

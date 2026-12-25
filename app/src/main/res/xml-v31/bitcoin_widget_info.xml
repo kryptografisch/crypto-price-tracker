@@ -4,6 +4,7 @@
     android:initialLayout="@layout/bitcoin_widget"
     android:minWidth="250dp"
     android:minHeight="40dp"
+    android:minResizeWidth="110dp"
     android:previewLayout="@layout/bitcoin_widget"
     android:resizeMode="horizontal|vertical"
     android:targetCellWidth="4"
