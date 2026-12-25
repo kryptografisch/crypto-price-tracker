@@ -16,24 +16,19 @@ import android.util.TypedValue;
 import android.view.View;
 import android.widget.RemoteViews;
 
-import java.text.SimpleDateFormat;
-import java.util.Date;
 import java.util.Locale;
 
 final class WidgetRenderer {
     private static final int POSITIVE = Color.rgb(69, 214, 128);
     private static final int NEGATIVE = Color.rgb(255, 94, 94);
     private static final int NEUTRAL = Color.rgb(183, 190, 200);
-    private static final int ACCENT = Color.rgb(247, 147, 26);
     private static final int DIMMED = Color.rgb(120, 129, 141);
     /** Same as in the layout. */
     private static final int SECONDARY = Color.rgb(166, 175, 186);
     /** About three cells. */
     private static final int LIMITS_ON_TOP_MIN_WIDTH_DP = 200;
     private static final int DETAILS_MIN_WIDTH_DP = 280;
-    private static final int STATUS_MIN_WIDTH_DP = 325;
-    private static final long FRESH_AGE_MS = 20L * 60L * 1000L;
-    private static final long AGING_AGE_MS = 60L * 60L * 1000L;
+    private static final long OUTDATED_AGE_MS = 60L * 60L * 1000L;
 
     private WidgetRenderer() {}
 
@@ -63,10 +58,9 @@ final class WidgetRenderer {
             setCoin(views, coin);
             Quote quote = snapshot.quote(coin.id);
             setPrices(context, views, coin, quote, snapshot.eurPerUsd, preference);
-            setStatus(context, views, quote, store.lastError());
-            // Narrow widgets do not show the time, so an old price is dimmed as well.
+            // The widget does not show the time, so an old price is dimmed as well.
             boolean outdated = quote != null
-                    && System.currentTimeMillis() - quote.updatedAt > AGING_AGE_MS;
+                    && System.currentTimeMillis() - quote.updatedAt > OUTDATED_AGE_MS;
             Alert priceAlert = outdated ? null : alerts.reached(coin.id, false, snapshot);
             views.setTextColor(R.id.price_main, refreshing || outdated ? DIMMED
                     : priceAlert == null ? Color.WHITE : alertColor(priceAlert));
@@ -74,11 +68,9 @@ final class WidgetRenderer {
             int width = manager.getAppWidgetOptions(id).getInt(
                     AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0);
             boolean showDetails = width == 0 || width >= DETAILS_MIN_WIDTH_DP;
-            boolean showStatus = width == 0 || width >= STATUS_MIN_WIDTH_DP;
             views.setViewVisibility(R.id.details, showDetails ? View.VISIBLE : View.GONE);
-            views.setViewVisibility(R.id.status_panel, showStatus ? View.VISIBLE : View.GONE);
             Coin ratioCoin = coins.ratioCoin(coin);
-            setRatio(views, ratioCoin, snapshot, showDetails);
+            setRatio(views, coin, ratioCoin, snapshot, showDetails);
             Alert ratioAlert = ratioCoin == null || outdated ? null
                     : alerts.reached(ratioCoin.id, true, snapshot);
             views.setTextColor(R.id.ratio,
@@ -129,10 +121,14 @@ final class WidgetRenderer {
                 sign.length() == 1 ? 25 : sign.length() <= 4 ? 14 : 10);
     }
 
-    /** Below the prices in a narrow widget, otherwise in the details beside them. */
-    private static void setRatio(RemoteViews views, Coin ratioCoin, PriceSnapshot snapshot,
-                                 boolean showDetails) {
-        String ratio = ratioCoin == null ? "" : ratioCoin.symbol + "/BTC "
+    /**
+     * Below the prices in a narrow widget, otherwise in the details beside them. The
+     * coin is only named if it is not the one the widget shows.
+     */
+    private static void setRatio(RemoteViews views, Coin shown, Coin ratioCoin,
+                                 PriceSnapshot snapshot, boolean showDetails) {
+        String ratio = ratioCoin == null ? ""
+                : (ratioCoin == shown ? "" : ratioCoin.symbol) + "/BTC "
                 + Numbers.format(snapshot.btcRatio(ratioCoin.id), Locale.getDefault());
         views.setTextViewText(R.id.ratio, ratio);
         views.setTextViewText(R.id.ratio_compact, ratio);
@@ -160,20 +156,6 @@ final class WidgetRenderer {
         views.setImageViewBitmap(R.id.range_meter,
                 createRangeMeter(context, rangePosition(usd, high, low), coin.color()));
         setChange(views, quote == null ? Double.NaN : quote.changePercent);
-    }
-
-    private static void setStatus(Context context, RemoteViews views, Quote quote,
-                                  String error) {
-        if (quote != null) {
-            views.setTextViewText(R.id.status, new SimpleDateFormat(
-                    "HH:mm", Locale.getDefault()).format(new Date(quote.updatedAt)));
-            views.setTextColor(R.id.freshness_dot, freshnessColor(quote.updatedAt));
-        } else {
-            views.setTextViewText(R.id.status, error != null
-                    ? context.getString(R.string.widget_error_detail, error)
-                    : context.getString(R.string.updating_short));
-            views.setTextColor(R.id.freshness_dot, error != null ? NEGATIVE : NEUTRAL);
-        }
     }
 
     private static void setClickActions(Context context, RemoteViews views, int widgetId,
@@ -242,11 +224,6 @@ final class WidgetRenderer {
         canvas.drawLine(startX, centerY, markerX, centerY, paint);
         canvas.drawCircle(markerX, centerY, dotRadius, paint);
         return bitmap;
-    }
-
-    private static int freshnessColor(long updatedAt) {
-        long age = Math.max(0L, System.currentTimeMillis() - updatedAt);
-        return age <= FRESH_AGE_MS ? POSITIVE : age <= AGING_AGE_MS ? ACCENT : NEGATIVE;
     }
 
     private static String formatCompact(double value) {

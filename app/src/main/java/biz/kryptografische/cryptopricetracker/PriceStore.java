@@ -12,7 +12,6 @@ final class PriceStore {
     private static final String ALERTS = "alerts";
     private static final Object ALERTS_LOCK = new Object();
     private static final String SNAPSHOT = "snapshot";
-    private static final String LAST_ERROR = "last_error";
     private static final String CURRENCY_PREFERENCE = "currency_preference";
 
     /** Android runs periodic work at most every 15 minutes. */
@@ -75,19 +74,7 @@ final class PriceStore {
     }
 
     void saveSnapshot(PriceSnapshot snapshot) {
-        prefs.edit()
-                .putString(SNAPSHOT, snapshot.toJson())
-                .remove(LAST_ERROR)
-                .apply();
-    }
-
-    /** Null if the last update succeeded. */
-    String lastError() {
-        return prefs.getString(LAST_ERROR, null);
-    }
-
-    void saveError(String errorName) {
-        prefs.edit().putString(LAST_ERROR, errorName).apply();
+        prefs.edit().putString(SNAPSHOT, snapshot.toJson()).apply();
     }
 
     /** The coin last shown in the app. */

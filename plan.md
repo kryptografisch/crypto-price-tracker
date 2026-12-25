@@ -47,7 +47,9 @@ Nothing goes back upstream.
 - Ratio is coin/BTC. When BTC is shown: first other coin in the list / BTC.
 - Tap the coin: next coin. Tap the large price: refresh. Tap anything else: app.
 - The large price is grey while refreshing and when it is over an hour old.
-- Narrow widgets show the ratio below the prices and leave out high/low and time.
+- Narrow widgets show the ratio below the prices and leave out high/low.
+- No update time. The ratio names its coin only when the widget shows another one:
+  "/BTC 0.0008471" for LTC, "LTC/BTC 0.0008471" for BTC.
 - No swiping or long press: launchers use them to change pages and move widgets.
 
 ### Fetching

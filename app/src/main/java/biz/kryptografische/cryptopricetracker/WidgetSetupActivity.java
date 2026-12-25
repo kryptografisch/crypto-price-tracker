@@ -45,7 +45,7 @@ public final class WidgetSetupActivity extends Activity {
             try {
                 success = PriceUpdater.update(appContext, false);
             } catch (Throwable error) {
-                PriceUpdater.recordUnexpectedError(appContext, error);
+                PriceUpdater.handleFailure(appContext, error);
             }
             boolean updateSucceeded = success;
             mainHandler.post(() -> completeSetup(status, updateSucceeded));

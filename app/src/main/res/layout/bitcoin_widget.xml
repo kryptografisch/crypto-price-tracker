@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- WidgetRenderer hides "details" and "status_panel" when the widget is narrow. -->
+<!-- WidgetRenderer hides "details" when the widget is narrow. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
@@ -137,15 +137,18 @@
         <TextView
             android:id="@+id/ratio_compact"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
-            android:ellipsize="end"
+            android:layout_height="14dp"
+            android:layout_marginTop="2dp"
+            android:autoSizeMaxTextSize="10sp"
+            android:autoSizeMinTextSize="7sp"
+            android:autoSizeStepGranularity="0.5sp"
+            android:autoSizeTextType="uniform"
             android:fontFamily="@font/space_grotesk_bold"
             android:fontFeatureSettings="tnum"
+            android:gravity="center_vertical"
             android:includeFontPadding="false"
             android:maxLines="1"
             android:textColor="#A6AFBA"
-            android:textSize="10sp"
             android:textStyle="bold"
             android:visibility="gone" />
     </LinearLayout>
@@ -158,24 +161,28 @@
         android:gravity="center_vertical"
         android:orientation="vertical">
 
+        <!-- Shrinks to fit ratios with many digits. -->
         <TextView
             android:id="@+id/ratio"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:ellipsize="end"
+            android:layout_height="14dp"
+            android:autoSizeMaxTextSize="10sp"
+            android:autoSizeMinTextSize="7sp"
+            android:autoSizeStepGranularity="0.5sp"
+            android:autoSizeTextType="uniform"
             android:fontFamily="@font/space_grotesk_bold"
             android:fontFeatureSettings="tnum"
+            android:gravity="center_vertical"
             android:includeFontPadding="false"
             android:maxLines="1"
             android:textColor="#FFFFFF"
-            android:textSize="10sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/range"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="7dp"
+            android:layout_marginTop="5dp"
             android:ellipsize="end"
             android:fontFamily="@font/space_grotesk_bold"
             android:fontFeatureSettings="tnum"
@@ -192,36 +199,6 @@
             android:layout_marginTop="3dp"
             android:importantForAccessibility="no"
             android:scaleType="fitXY" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:id="@+id/status_panel"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="8dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
-
-        <TextView
-            android:id="@+id/freshness_dot"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="2dp"
-            android:includeFontPadding="false"
-            android:text="•"
-            android:textColor="#8E98A6"
-            android:textSize="9sp" />
-
-        <TextView
-            android:id="@+id/status"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:fontFamily="@font/space_grotesk_bold"
-            android:includeFontPadding="false"
-            android:maxLines="1"
-            android:text="—"
-            android:textColor="#8E98A6"
-            android:textSize="9sp" />
     </LinearLayout>
 
 </LinearLayout>

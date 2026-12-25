@@ -78,5 +78,4 @@
     <string name="widget_setup_ready">Crypto Price Tracker\n\nWidget ist bereit.</string>
     <string name="widget_setup_offline">Crypto Price Tracker\n\nWidget hinzugefügt. Kurs folgt bei bestehender Verbindung.</string>
     <string name="widget_range">H %1$s  T %2$s</string>
-    <string name="widget_error_detail">Fehler: %1$s</string>
 </resources>

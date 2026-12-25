@@ -5,7 +5,6 @@
     <string name="empty_eur">€ —</string>
     <string name="empty_usd">$ —</string>
     <string name="bitcoin_symbol" translatable="false">₿</string>
-    <string name="updating_short" translatable="false">…</string>
     <string name="next_coin">Show next coin</string>
     <string name="market_overview">MARKET OVERVIEW</string>
     <string name="public_market_data">Public market data  ·  no sign-in</string>
@@ -81,5 +80,4 @@
     <string name="widget_setup_ready">Crypto Price Tracker\n\nWidget is ready.</string>
     <string name="widget_setup_offline">Crypto Price Tracker\n\nWidget added. The price will appear when connected.</string>
     <string name="widget_range">H %1$s  L %2$s</string>
-    <string name="widget_error_detail">Err: %1$s</string>
 </resources>

@@ -33,7 +33,7 @@ public final class PriceUpdateWorker extends Worker {
                 return Result.success();
             }
         } catch (Throwable error) {
-            PriceUpdater.recordUnexpectedError(getApplicationContext(), error);
+            PriceUpdater.handleFailure(getApplicationContext(), error);
         }
         return periodic ? Result.retry() : Result.failure();
     }

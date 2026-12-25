@@ -1,6 +1,7 @@
 package biz.kryptografische.cryptopricetracker;
 
 import android.content.Context;
+import android.util.Log;
 
 import java.util.List;
 import java.util.concurrent.ExecutionException;
@@ -46,29 +47,24 @@ final class PriceUpdater {
             return true;
         } catch (TimeoutException error) {
             request.cancel(true);
-            saveError(context, "Timeout");
+            handleFailure(context, error);
             return false;
         } catch (InterruptedException error) {
             request.cancel(true);
             Thread.currentThread().interrupt();
-            saveError(context, "Interrupted");
+            handleFailure(context, error);
             return false;
         } catch (ExecutionException error) {
-            Throwable cause = error.getCause();
-            saveError(context, cause == null ? "Network" : cause.getClass().getSimpleName());
+            handleFailure(context, error);
             return false;
         } finally {
             UPDATE_IN_PROGRESS.set(false);
         }
     }
 
-    static void recordUnexpectedError(Context context, Throwable error) {
-        String name = error == null ? "Unexpected" : error.getClass().getSimpleName();
-        saveError(context, name);
-    }
-
-    private static void saveError(Context context, String errorName) {
-        new PriceStore(context).saveError(errorName);
+    /** Keeps the previous prices and ends the dimming that shows a refresh. */
+    static void handleFailure(Context context, Throwable error) {
+        Log.w("PriceUpdater", "Update failed", error);
         WidgetRenderer.renderAll(context);
     }
 
