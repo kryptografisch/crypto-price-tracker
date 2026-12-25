@@ -84,8 +84,11 @@ final class BitcoinChartView extends View {
         invalidate();
     }
 
-    boolean hasSeries() {
-        return series != null && series.points.size() >= 2;
+    void clear() {
+        error = false;
+        series = null;
+        dayChangePositive = null;
+        invalidate();
     }
 
     void setDayChangePositive(boolean positive) {

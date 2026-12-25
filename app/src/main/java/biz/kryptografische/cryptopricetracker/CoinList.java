@@ -53,26 +53,32 @@ final class CoinList {
         return array.toString();
     }
 
-    /** The coin to show for a remembered ID, which may have been removed since. */
+    /**
+     * The coin to show for a remembered ID. If it has been removed or taken out
+     * of the rotation since, the first coin in the rotation is shown instead.
+     */
     Coin resolve(String id) {
-        for (Coin coin : coins) {
+        List<Coin> rotation = rotation();
+        for (Coin coin : rotation) {
             if (coin.id.equals(id)) return coin;
         }
+        return rotation.get(0);
+    }
+
+    /** Coins the user can switch between. Never empty. */
+    List<Coin> rotation() {
+        List<Coin> result = new ArrayList<>();
         for (Coin coin : coins) {
-            if (coin.inRotation) return coin;
+            if (coin.inRotation) result.add(coin);
         }
-        return coins.get(0);
+        return result.isEmpty() ? coins.subList(0, 1) : result;
     }
 
     /** The next coin in the rotation, or the current one if there is no other. */
     Coin next(String currentId) {
-        Coin current = resolve(currentId);
-        int start = coins.indexOf(current);
-        for (int step = 1; step < coins.size(); step++) {
-            Coin candidate = coins.get((start + step) % coins.size());
-            if (candidate.inRotation) return candidate;
-        }
-        return current;
+        List<Coin> rotation = rotation();
+        int current = rotation.indexOf(resolve(currentId));
+        return rotation.get((current + 1) % rotation.size());
     }
 
     /**
@@ -80,9 +86,9 @@ final class CoinList {
      * or for Bitcoin the first other coin. Null if there is no other coin.
      */
     Coin ratioCoin(Coin shown) {
-        if (!shown.id.equals(Coin.BITCOIN.id)) return shown;
+        if (!shown.isBitcoin()) return shown;
         for (Coin coin : coins) {
-            if (!coin.id.equals(Coin.BITCOIN.id)) return coin;
+            if (!coin.isBitcoin()) return coin;
         }
         return null;
     }
@@ -91,7 +97,7 @@ final class CoinList {
     List<Coin> coinsToFetch() {
         List<Coin> result = new ArrayList<>(coins);
         for (Coin coin : coins) {
-            if (coin.id.equals(Coin.BITCOIN.id)) return result;
+            if (coin.isBitcoin()) return result;
         }
         result.add(Coin.BITCOIN);
         return result;

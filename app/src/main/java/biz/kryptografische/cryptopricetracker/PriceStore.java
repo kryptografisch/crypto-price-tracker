@@ -11,7 +11,10 @@ final class PriceStore {
     private static final String LAST_ERROR = "last_error";
     private static final String CURRENCY_PREFERENCE = "currency_preference";
 
+    private static final String APP_COIN = "app_coin";
+
     private final SharedPreferences prefs;
+    private SharedPreferences.OnSharedPreferenceChangeListener listener;
 
     PriceStore(Context context) {
         prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
@@ -39,6 +42,33 @@ final class PriceStore {
 
     void saveError(String errorName) {
         prefs.edit().putString(LAST_ERROR, errorName).apply();
+    }
+
+    /** The coin last shown in the app. */
+    String appCoinId() {
+        return prefs.getString(APP_COIN, null);
+    }
+
+    void saveAppCoinId(String coinId) {
+        prefs.edit().putString(APP_COIN, coinId).apply();
+    }
+
+    /**
+     * Runs the action on the main thread whenever new prices are stored, until
+     * {@link #stopObserving()} is called.
+     */
+    void observeSnapshot(Runnable action) {
+        stopObserving();
+        // Android keeps only a weak reference, so the field is needed.
+        listener = (changed, key) -> {
+            if (SNAPSHOT.equals(key)) action.run();
+        };
+        prefs.registerOnSharedPreferenceChangeListener(listener);
+    }
+
+    void stopObserving() {
+        if (listener != null) prefs.unregisterOnSharedPreferenceChangeListener(listener);
+        listener = null;
     }
 
     CurrencyPreference currencyPreference() {

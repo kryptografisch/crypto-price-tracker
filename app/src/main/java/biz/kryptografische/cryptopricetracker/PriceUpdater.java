@@ -2,12 +2,6 @@ package biz.kryptografische.cryptopricetracker;
 
 import android.content.Context;
 
-import java.io.BufferedReader;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.net.HttpURLConnection;
-import java.net.URL;
-import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.FutureTask;
@@ -16,7 +10,6 @@ import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 final class PriceUpdater {
-    private static final String USER_AGENT = "CryptoPriceTracker";
     private static final long MIN_REFRESH_AGE_MS = 60_000L;
     private static final long TOTAL_TIMEOUT_SECONDS = 25L;
     private static final AtomicBoolean UPDATE_IN_PROGRESS = new AtomicBoolean(false);
@@ -85,37 +78,7 @@ final class PriceUpdater {
         }
     }
 
-    private static String get(String endpoint) throws Exception {
-        HttpURLConnection connection = null;
-        try {
-            connection = (HttpURLConnection) new URL(endpoint).openConnection();
-            connection.setRequestMethod("GET");
-            connection.setConnectTimeout(2_500);
-            connection.setReadTimeout(2_500);
-            connection.setRequestProperty("Accept", "application/json");
-            connection.setRequestProperty("User-Agent", USER_AGENT);
-
-            int status = connection.getResponseCode();
-            if (status != HttpURLConnection.HTTP_OK) {
-                throw new IllegalStateException("HTTP " + status);
-            }
-            return readFully(connection.getInputStream());
-        } finally {
-            if (connection != null) {
-                connection.disconnect();
-            }
-        }
-    }
-
-    private static String readFully(InputStream stream) throws Exception {
-        StringBuilder result = new StringBuilder();
-        try (BufferedReader reader = new BufferedReader(new InputStreamReader(
-                stream, StandardCharsets.UTF_8))) {
-            String line;
-            while ((line = reader.readLine()) != null) {
-                result.append(line);
-            }
-        }
-        return result.toString();
+    private static String get(String url) throws Exception {
+        return HttpClient.get(url, 2_500, 2_500);
     }
 }

@@ -9,7 +9,8 @@
     <string name="public_market_data">Öffentliche Marktdaten  ·  keine Anmeldung</string>
     <string name="updated_market_data">Aktualisiert %1$s  ·  öffentliche Marktdaten</string>
     <string name="chart_history">KURSVERLAUF</string>
-    <string name="chart_content_description">Bitcoin-Kursverlauf</string>
+    <string name="next_coin">Nächsten Coin anzeigen</string>
+    <string name="chart_content_description">Kursverlauf</string>
     <string name="chart_no_data">Keine Kursdaten</string>
     <string name="chart_loading">Kursverlauf wird geladen …</string>
     <string name="chart_unavailable">Kursverlauf momentan nicht verfügbar</string>

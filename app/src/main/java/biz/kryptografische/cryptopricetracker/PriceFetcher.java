@@ -50,26 +50,17 @@ final class PriceFetcher {
                 String symbol = URLEncoder.encode(coin.symbol.toUpperCase(Locale.ROOT), "UTF-8");
                 Quote quote = CoinbaseResponseParser.parseStats(
                         http.get(String.format(Locale.US, COINBASE_STATS, symbol)), now);
-                if (isSameCoin(coin, quote, previous.quote(coin.id))) quotes.put(coin.id, quote);
+                if (coin.matchesExchangePrice(quote.usd, previous.quote(coin.id))) {
+                    quotes.put(coin.id, quote);
+                }
             } catch (Exception error) {
                 // Not every coin is traded on Coinbase; the others may still work.
-                if (error != primaryError) error.addSuppressed(primaryError);
+                error.addSuppressed(primaryError);
                 lastError = error;
             }
         }
         if (quotes.isEmpty()) throw lastError;
         return quotes;
-    }
-
-    /**
-     * Coinbase only knows ticker symbols, which different coins can share. For
-     * coins added by the user the price must be close to the last known one.
-     */
-    private static boolean isSameCoin(Coin coin, Quote quote, Quote previous) {
-        if (coin.id.equals(Coin.BITCOIN.id) || coin.id.equals(Coin.LITECOIN.id)) return true;
-        if (previous == null) return false;
-        double factor = quote.usd / previous.usd;
-        return factor > 0.5 && factor < 2.0;
     }
 
     private PriceSnapshot updateEurRate(PriceSnapshot snapshot, long now) {

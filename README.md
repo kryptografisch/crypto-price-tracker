@@ -3,22 +3,23 @@
 A small Android app and home screen widget for crypto prices. No ads, no
 account, no tracking.
 
-> **Status:** early development. The code is still the original Bitcoin-only
-> app. The planned features below are not built yet.
+> **Status:** early development. The planned features below are not built yet.
 
 ## Features
 
+- App with price, 24-hour change and chart for BTC and LTC, in EUR and USD
+- LTC/BTC price ratio
+- Charts from 1 hour to all time
 - Home screen widget with the Bitcoin price in EUR and USD, 24-hour change and
   24-hour high/low
-- App with a price chart, from 1 hour to all time
 - Background updates about every 15 minutes, when Android allows it
 - English and German
 - Android 8.0 or newer
 
 ## Planned
 
-- Any number of coins, starting with BTC and LTC; tap to switch between them
-- Price ratio to BTC, for example LTC/BTC
+- Add any other coin
+- Widget for every coin, with its ratio to BTC; tap to switch between coins
 - Notifications when a price or ratio crosses a threshold
 - Settings for coins, alerts and the update interval
 
@@ -43,8 +44,9 @@ This runs the tests and lint, then writes a debug APK to `dist/`.
 ## Data sources
 
 Prices come from CoinGecko, with Coinbase as fallback. Charts use Coinbase,
-Blockchain.com and Frankfurter (exchange rates). All are public endpoints that
-need no API key.
+Blockchain.com and Kraken, with CoinGecko as fallback. EUR values are converted
+from USD with daily exchange rates from Frankfurter. All are public endpoints
+that need no API key.
 
 ## Credits
 

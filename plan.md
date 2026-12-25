@@ -53,7 +53,8 @@ Nothing goes back upstream.
   at least one alert is active.
 - The background interval is adjustable in the settings: 15 min (default),
   30 min, 1 h, 3 h. Android does not allow less than 15 min and may run later.
-- Cache charts: short ranges for minutes, long ranges for a day.
+- Cache charts: short ranges for minutes, long ranges for a day. Charts load only
+  when shown, not in advance.
 - Android cannot tell the app that a widget became visible. It reports unlocking
   only to an app that is already running, so neither is used as a trigger.
 
@@ -75,10 +76,10 @@ Nothing goes back upstream.
 
 - [x] 0. Re-init project: plan, README, `.gitignore`, remove old release files
 - [x] 1. Container build, tested on the unchanged app
-- [ ] 2. Rename: app ID, package, app name, texts, `PRIVACY.md`, user agent;
+- [x] 2. Rename: app ID, package, app name, texts, `PRIVACY.md`, user agent;
       remove PayPal link
-- [ ] 3. Data layer: coin list, single request, EUR rate, ratio, caching
-- [ ] 4. App: coin switch, ratio, chart per coin
+- [x] 3. Data layer: coin list, single request, EUR rate, ratio
+- [x] 4. App: coin switch, ratio, chart per coin, chart cache
 - [ ] 5. Widget: new layout, coin switching, refresh triggers
 - [ ] 6. Settings screen: coins and fetch interval
 - [ ] 7. Alerts and notifications
@@ -92,8 +93,9 @@ Nothing goes back upstream.
   including 24h change and high/low. With connection overhead still an estimate
   of 6-8 KB per refresh.
 - CoinGecko chart history without a key: 365 days works, "max" is refused (401).
-- Kraken weekly candles return LTC/USD back to October 2013 in one request, so
-  they are the candidate for "All". Coinbase daily candles also work, but only
-  300 per request.
+- Kraken weekly candles return LTC/USD back to October 2013 in one request and
+  are used for "All". Bitcoin keeps Blockchain.com, which goes back further.
+- Exchanges only know ticker symbols, which different coins can share. For coins
+  added by the user, their prices are only used if they are close to the known one.
 - Coins traded on neither Coinbase nor Kraken have no price fallback and at most
   one year of chart history.

@@ -7,7 +7,7 @@
     <string name="refresh_symbol" translatable="false">↻</string>
     <string name="bitcoin_symbol" translatable="false">₿</string>
     <string name="updating_short" translatable="false">…</string>
-    <string name="market_pair" translatable="false">BTC / %1$s</string>
+    <string name="next_coin">Show next coin</string>
     <string name="empty_alternate_price" translatable="false">%1$s  —</string>
     <string name="error_short">Error</string>
     <string name="market_overview">MARKET OVERVIEW</string>
@@ -15,7 +15,7 @@
     <string name="public_market_data">Public market data  ·  no sign-in</string>
     <string name="updated_market_data">Updated %1$s  ·  public market data</string>
     <string name="chart_history">PRICE HISTORY</string>
-    <string name="chart_content_description">Bitcoin price history</string>
+    <string name="chart_content_description">Price history</string>
     <string name="chart_no_data">No price data</string>
     <string name="chart_loading">Loading price history …</string>
     <string name="chart_unavailable">Price history is currently unavailable</string>

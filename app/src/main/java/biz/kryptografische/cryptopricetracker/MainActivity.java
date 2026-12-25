@@ -9,21 +9,27 @@ import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
+import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.View;
-import android.view.WindowInsets;
+import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.SeekBar;
 import android.widget.TextView;
 
+import java.io.File;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.EnumMap;
-import java.util.EnumSet;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 
-/** Focused Bitcoin market screen backing the home-screen widget. */
+/** Price, ratio and chart of one coin, with a switch between the user's coins. */
 public final class MainActivity extends Activity {
     private static final int BACKGROUND = Color.rgb(8, 11, 15);
     private static final int SURFACE = Color.rgb(17, 22, 29);
@@ -44,18 +50,27 @@ public final class MainActivity extends Activity {
             new EnumMap<>(ChartRange.class);
     private final EnumMap<ChartCurrency, TextView> currencyButtons =
             new EnumMap<>(ChartCurrency.class);
-    private final EnumMap<ChartCurrency, EnumMap<ChartRange, ChartSeries>> cache =
-            new EnumMap<>(ChartCurrency.class);
-    private final EnumMap<ChartCurrency, EnumSet<ChartRange>> loading =
-            new EnumMap<>(ChartCurrency.class);
+    private final Map<String, TextView> coinButtons = new HashMap<>();
+    /** Charts loaded since the screen was opened, by {@link #chartKey}. */
+    private final Map<String, ChartSeries> charts = new HashMap<>();
+    private final Set<String> loading = new HashSet<>();
+    private final Runnable loadSelectedChart = this::loadSelectedChart;
+    private static final long CHART_LOAD_DELAY_MS = 200L;
+    private static final long CHART_RELOAD_AGE_MS = 120_000L;
     private static final int INITIAL_ZOOM_PROGRESS = 200;
     private int zoomProgress = INITIAL_ZOOM_PROGRESS;
     private ChartCurrency selectedCurrency = ChartCurrency.EUR;
     private CurrencyPreference currencyPreference = CurrencyPreference.BOTH;
 
     private PriceStore store;
+    private ChartDataClient chartClient;
+    private CoinList coinList;
+    private Coin selectedCoin;
+    private long chartsLoadedAt;
+    private TextView coinSign;
+    private TextView coinName;
     private TextView priceText;
-    private TextView marketPairText;
+    private TextView ratioText;
     private TextView alternatePriceText;
     private TextView changeText;
     private TextView chartRangeText;
@@ -76,11 +91,11 @@ public final class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        for (ChartCurrency currency : ChartCurrency.values()) {
-            cache.put(currency, new EnumMap<>(ChartRange.class));
-            loading.put(currency, EnumSet.noneOf(ChartRange.class));
-        }
         store = new PriceStore(this);
+        chartClient = new ChartDataClient(new ResponseCache(new File(getCacheDir(), "charts"),
+                url -> HttpClient.get(url, 4_000, 7_000)));
+        coinList = store.coins();
+        selectedCoin = coinList.resolve(store.appCoinId());
         currencyPreference = store.currencyPreference();
         if (currencyPreference == CurrencyPreference.USD) {
             selectedCurrency = ChartCurrency.USD;
@@ -89,16 +104,20 @@ public final class MainActivity extends Activity {
         getWindow().setNavigationBarColor(BACKGROUND);
         getWindow().getDecorView().setSystemUiVisibility(0);
         setContentView(buildContent());
+        showSelectedCoin();
+    }
 
-        Context appContext = getApplicationContext();
-        try {
-            WidgetScheduler.schedulePeriodic(appContext);
-        } catch (RuntimeException ignored) {
-            // A vendor-specific WorkManager failure must never close the app.
-        }
-        renderStoredPrice();
-        loadChart(ChartRange.DAY, true);
-        refreshPriceInBackground();
+    @Override
+    protected void onStart() {
+        super.onStart();
+        store.observeSnapshot(this::renderStoredPrice);
+    }
+
+    @Override
+    protected void onStop() {
+        store.stopObserving();
+        handler.removeCallbacks(loadSelectedChart);
+        super.onStop();
     }
 
     @Override
@@ -110,6 +129,14 @@ public final class MainActivity extends Activity {
             // Keep the market screen usable on broken vendor WorkManager builds.
         }
         renderStoredPrice();
+        refreshPriceInBackground();
+        long now = SystemClock.elapsedRealtime();
+        if (chartsLoadedAt == 0 || now - chartsLoadedAt >= CHART_RELOAD_AGE_MS) {
+            // The disk cache decides what really needs to be downloaded again.
+            charts.clear();
+            chartsLoadedAt = now;
+        }
+        renderZoomWindow();
     }
 
     private View buildContent() {
@@ -152,21 +179,29 @@ public final class MainActivity extends Activity {
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
 
-        TextView coin = text("₿", 25, BITCOIN, Typeface.BOLD);
-        coin.setGravity(Gravity.CENTER);
-        coin.setBackground(ShapeFactory.roundedBorder(Color.rgb(32, 24, 16),
+        View.OnClickListener showNextCoin = view ->
+                selectCoin(coinList.next(selectedCoin.id));
+        coinSign = text("", 25, BITCOIN, Typeface.BOLD);
+        coinSign.setGravity(Gravity.CENTER);
+        coinSign.setSingleLine(true);
+        coinSign.setBackground(ShapeFactory.roundedBorder(Color.rgb(32, 24, 16),
                 Color.rgb(110, 68, 24), 15, 1));
-        row.addView(coin, new LinearLayout.LayoutParams(dp(46), dp(46)));
+        coinSign.setContentDescription(getString(R.string.next_coin));
+        coinSign.setOnClickListener(showNextCoin);
+        row.addView(coinSign, new LinearLayout.LayoutParams(dp(46), dp(46)));
 
         LinearLayout names = new LinearLayout(this);
         names.setOrientation(LinearLayout.VERTICAL);
-        TextView title = text("Bitcoin", 20, TEXT_PRIMARY, Typeface.BOLD);
+        names.setOnClickListener(showNextCoin);
+        coinName = text("", 20, TEXT_PRIMARY, Typeface.BOLD);
+        coinName.setSingleLine(true);
+        coinName.setEllipsize(TextUtils.TruncateAt.END);
         TextView subtitle = text(getString(R.string.market_overview), 10,
                 TEXT_MUTED, Typeface.BOLD);
         subtitle.setLetterSpacing(0.14f);
         LinearLayout.LayoutParams subParams = wrapWrap();
         subParams.topMargin = dp(4);
-        names.addView(title);
+        names.addView(coinName);
         names.addView(subtitle, subParams);
         LinearLayout.LayoutParams nameParams = new LinearLayout.LayoutParams(0,
                 LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
@@ -196,11 +231,13 @@ public final class MainActivity extends Activity {
 
         LinearLayout labelRow = new LinearLayout(this);
         labelRow.setOrientation(LinearLayout.HORIZONTAL);
-        marketPairText = text(getString(R.string.market_pair, selectedCurrency.code), 11,
-                Color.rgb(206, 159, 102), Typeface.BOLD);
-        marketPairText.setLetterSpacing(0.12f);
-        labelRow.addView(marketPairText, new LinearLayout.LayoutParams(0,
-                LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        HorizontalScrollView coinScroller = new HorizontalScrollView(this);
+        coinScroller.setHorizontalScrollBarEnabled(false);
+        coinScroller.addView(buildCoinSelector());
+        LinearLayout.LayoutParams coinParams = new LinearLayout.LayoutParams(0,
+                LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+        coinParams.rightMargin = dp(12);
+        labelRow.addView(coinScroller, coinParams);
         currencySelector = buildCurrencySelector();
         currencySelector.setVisibility(currencyPreference == CurrencyPreference.BOTH
                 ? View.VISIBLE : View.GONE);
@@ -228,15 +265,41 @@ public final class MainActivity extends Activity {
         LinearLayout.LayoutParams alternateParams = wrapWrap();
         alternateParams.topMargin = dp(7);
         card.addView(alternatePriceText, alternateParams);
+
+        ratioText = text("", 11, TEXT_MUTED, Typeface.BOLD);
+        LinearLayout.LayoutParams ratioParams = wrapWrap();
+        ratioParams.topMargin = dp(7);
+        card.addView(ratioText, ratioParams);
         return card;
     }
 
-    private View buildCurrencySelector() {
+    private LinearLayout selectorRow() {
         LinearLayout selector = new LinearLayout(this);
         selector.setOrientation(LinearLayout.HORIZONTAL);
         selector.setPadding(dp(2), dp(2), dp(2), dp(2));
         selector.setBackground(ShapeFactory.roundedBorder(Color.rgb(20, 23, 29),
                 Color.rgb(63, 52, 38), 13, 1));
+        return selector;
+    }
+
+    private View buildCoinSelector() {
+        LinearLayout selector = selectorRow();
+        for (Coin coin : coinList.rotation()) {
+            TextView button = text(coin.symbol, 10, TEXT_MUTED, Typeface.BOLD);
+            button.setGravity(Gravity.CENTER);
+            button.setSingleLine(true);
+            button.setMinWidth(dp(47));
+            button.setPadding(dp(8), 0, dp(8), 0);
+            button.setOnClickListener(view -> selectCoin(coin));
+            selector.addView(button, new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT, dp(25)));
+            coinButtons.put(coin.id, button);
+        }
+        return selector;
+    }
+
+    private View buildCurrencySelector() {
+        LinearLayout selector = selectorRow();
         for (ChartCurrency currency : ChartCurrency.values()) {
             TextView button = text(currency.code, 10, TEXT_MUTED, Typeface.BOLD);
             button.setGravity(Gravity.CENTER);
@@ -471,23 +534,41 @@ public final class MainActivity extends Activity {
         return params;
     }
 
+    private void selectCoin(Coin coin) {
+        if (coin.id.equals(selectedCoin.id)) return;
+        selectedCoin = coin;
+        store.saveAppCoinId(coin.id);
+        showSelectedCoin();
+        clearChart();
+        renderStoredPrice();
+        renderZoomWindow();
+        refreshPriceInBackground();
+    }
+
+    private void showSelectedCoin() {
+        String sign = selectedCoin.sign();
+        coinSign.setText(sign);
+        coinSign.setTextSize(sign.length() == 1 ? 25 : sign.length() <= 4 ? 13 : 9);
+        coinName.setText(selectedCoin.name);
+        for (Map.Entry<String, TextView> entry : coinButtons.entrySet()) {
+            styleSelectorButton(entry.getValue(), entry.getKey().equals(selectedCoin.id));
+        }
+    }
+
+    /** Never leaves the chart of another coin or currency under the new label. */
+    private void clearChart() {
+        chartView.clear();
+        lowText.setText(getString(R.string.low) + "\n—");
+        highText.setText(getString(R.string.high) + "\n—");
+    }
+
     private void selectCurrency(ChartCurrency currency) {
-        if (currencyPreference != CurrencyPreference.BOTH
-                && !currencyPreference.name().equals(currency.name())) return;
         if (selectedCurrency == currency) return;
         selectedCurrency = currency;
-        marketPairText.setText(getString(R.string.market_pair, currency.code));
         updateCurrencyButtons();
+        clearChart();
         renderStoredPrice();
-        ChartRange source = ChartZoom.sourceFor(zoomProgress);
-        ChartSeries cached = cache.get(currency).get(source);
-        if (cached != null) {
-            renderZoomWindow();
-            progress.setVisibility(View.GONE);
-            renderFooter();
-        } else {
-            loadChart(source, true);
-        }
+        renderZoomWindow();
     }
 
     private void applyCurrencyPreference(CurrencyPreference preference) {
@@ -508,21 +589,7 @@ public final class MainActivity extends Activity {
         ChartCurrency target = preference == CurrencyPreference.USD
                 ? ChartCurrency.USD : preference == CurrencyPreference.EUR
                 ? ChartCurrency.EUR : selectedCurrency;
-        if (target != selectedCurrency) {
-            selectedCurrency = target;
-            marketPairText.setText(getString(R.string.market_pair, target.code));
-            priceText.setText(target == ChartCurrency.EUR
-                    ? R.string.empty_eur : R.string.empty_usd);
-            ChartCurrency alternate = target == ChartCurrency.EUR
-                    ? ChartCurrency.USD : ChartCurrency.EUR;
-            alternatePriceText.setText(getString(
-                    R.string.empty_alternate_price, alternate.code));
-            updateCurrencyButtons();
-            renderStoredPrice();
-            loadChart(ChartZoom.sourceFor(zoomProgress), true);
-        } else {
-            renderStoredPrice();
-        }
+        selectCurrency(target);
         try {
             WidgetRenderer.renderAll(getApplicationContext(), false);
         } catch (RuntimeException ignored) {
@@ -539,62 +606,71 @@ public final class MainActivity extends Activity {
     private void updateCurrencyButtons() {
         for (ChartCurrency currency : ChartCurrency.values()) {
             TextView button = currencyButtons.get(currency);
-            if (button == null) continue;
-            boolean selected = currency == selectedCurrency;
-            button.setTextColor(selected ? Color.rgb(20, 16, 12) : TEXT_MUTED);
-            button.setBackground(selected
-                    ? ShapeFactory.roundedGradient(Color.rgb(255, 177, 66), BITCOIN, 11)
-                    : ShapeFactory.rounded(Color.TRANSPARENT, 11));
+            if (button != null) styleSelectorButton(button, currency == selectedCurrency);
         }
     }
 
-    private void loadChart(ChartRange range, boolean showBusy) {
+    private void styleSelectorButton(TextView button, boolean selected) {
+        button.setTextColor(selected ? Color.rgb(20, 16, 12) : TEXT_MUTED);
+        button.setBackground(selected
+                ? ShapeFactory.roundedGradient(Color.rgb(255, 177, 66), BITCOIN, 11)
+                : ShapeFactory.rounded(Color.TRANSPARENT, 11));
+    }
+
+    private static String chartKey(Coin coin, ChartCurrency currency, ChartRange range) {
+        return coin.id + "/" + currency + "/" + range;
+    }
+
+    private String selectedChartKey() {
+        return chartKey(selectedCoin, selectedCurrency, ChartZoom.sourceFor(zoomProgress));
+    }
+
+    private void loadSelectedChart() {
+        ChartRange range = ChartZoom.sourceFor(zoomProgress);
+        Coin coin = selectedCoin;
         ChartCurrency currency = selectedCurrency;
-        if (cache.get(currency).containsKey(range) || loading.get(currency).contains(range)) return;
-        loading.get(currency).add(range);
-        if (showBusy) {
-            progress.setVisibility(View.VISIBLE);
-            footerText.setText(R.string.chart_loading);
-        }
+        String key = chartKey(coin, currency, range);
+        if (charts.containsKey(key) || !loading.add(key)) return;
+        Quote known = store.snapshot().quote(coin.id);
         new Thread(() -> {
             ChartSeries series = null;
             try {
-                series = ChartDataClient.fetch(range, currency);
+                series = chartClient.fetch(range, coin, known, currency,
+                        System.currentTimeMillis());
             } catch (Exception ignored) {
                 // A calm inline error is more useful here than raw network details.
             }
             ChartSeries result = series;
             handler.post(() -> {
-                loading.get(currency).remove(range);
+                loading.remove(key);
                 if (isFinishing() || isDestroyed()) return;
-                if (result != null && !result.points.isEmpty()) {
-                    cache.get(currency).put(range, result);
-                    if (currency == selectedCurrency
-                            && range == ChartZoom.sourceFor(zoomProgress)) {
-                        progress.setVisibility(View.GONE);
-                        renderZoomWindow();
-                        renderFooter();
-                    }
-                    prefetchNext(currency, range);
-                } else if (currency == selectedCurrency
-                        && range == ChartZoom.sourceFor(zoomProgress)
-                        && chartView.hasSeries() == false) {
+                if (result != null) charts.put(key, result);
+                if (!key.equals(selectedChartKey())) return;
+                if (result != null) {
+                    renderZoomWindow();
+                } else {
                     progress.setVisibility(View.GONE);
                     chartView.showError();
                     footerText.setText(R.string.chart_unavailable);
                 }
             });
-        }, "bitcoin-chart-" + range.name().toLowerCase(Locale.US)).start();
+        }, "chart-" + range.name().toLowerCase(Locale.US)).start();
     }
 
     private void renderZoomWindow() {
+        handler.removeCallbacks(loadSelectedChart);
         ChartRange source = ChartZoom.sourceFor(zoomProgress);
-        ChartSeries full = cache.get(selectedCurrency).get(source);
+        ChartSeries full = charts.get(selectedChartKey());
         if (full == null) {
-            loadChart(source, true);
+            progress.setVisibility(View.VISIBLE);
+            footerText.setText(R.string.chart_loading);
             updateZoomLabel(null, zoomDurationSeconds());
+            // Waits a moment so that dragging the slider does not load every range.
+            handler.postDelayed(loadSelectedChart, CHART_LOAD_DELAY_MS);
             return;
         }
+        progress.setVisibility(View.GONE);
+        renderFooter();
         long duration = zoomDurationSeconds();
         ChartSeries visible = ChartZoom.window(full, duration);
         chartView.setSeries(visible, source, selectedCurrency);
@@ -603,7 +679,7 @@ public final class MainActivity extends Activity {
     }
 
     private long zoomDurationSeconds() {
-        ChartSeries all = cache.get(selectedCurrency).get(ChartRange.ALL);
+        ChartSeries all = charts.get(chartKey(selectedCoin, selectedCurrency, ChartRange.ALL));
         long allTime = ChartZoom.ASSUMED_ALL_TIME_SECONDS;
         if (all != null && all.points.size() >= 2) {
             allTime = Math.max(28L * 24 * 60 * 60,
@@ -639,20 +715,6 @@ public final class MainActivity extends Activity {
         return getString(R.string.zoom_period_years, Math.round(days / 365.25));
     }
 
-    private void prefetchNext(ChartCurrency currency, ChartRange loadedRange) {
-        if (currency != selectedCurrency) return;
-        ChartRange[] order = {ChartRange.HOUR, ChartRange.FOUR_DAYS,
-                ChartRange.FOURTEEN_DAYS, ChartRange.FOUR_WEEKS,
-                ChartRange.TEN_MONTHS, ChartRange.ALL};
-        for (ChartRange candidate : order) {
-            if (!cache.get(currency).containsKey(candidate)
-                    && !loading.get(currency).contains(candidate)) {
-                loadChart(candidate, false);
-                return;
-            }
-        }
-    }
-
     private void showChartStats(ChartSeries series) {
         lowText.setText(getString(R.string.low) + "\n" + selectedCurrency.format(series.minPrice()));
         lowText.setTextColor(Color.rgb(153, 163, 175));
@@ -668,41 +730,42 @@ public final class MainActivity extends Activity {
             } catch (Throwable ignored) {
                 // Cached prices and chart remain useful if the live refresh fails.
             }
-            handler.post(() -> {
-                if (!isFinishing() && !isDestroyed()) renderStoredPrice();
-            });
-        }, "bitcoin-ticker-initial-refresh").start();
+        }, "price-refresh").start();
     }
 
     private void renderStoredPrice() {
         PriceSnapshot snapshot = store.snapshot();
-        Quote quote = snapshot.quote(Coin.BITCOIN.id);
+        Quote quote = snapshot.quote(selectedCoin.id);
         double usd = quote == null ? Double.NaN : quote.usd;
         double eur = usd * snapshot.eurPerUsd;
-        double selectedPrice = selectedCurrency == ChartCurrency.EUR ? eur : usd;
-        double alternatePrice = selectedCurrency == ChartCurrency.EUR ? usd : eur;
         double change = quote == null ? Double.NaN : quote.changePercent;
-        if (!Double.isNaN(selectedPrice)) {
-            priceText.setText(selectedCurrency.format(selectedPrice));
-        }
-        if (!Double.isNaN(alternatePrice)) {
-            ChartCurrency alternate = selectedCurrency == ChartCurrency.EUR
-                    ? ChartCurrency.USD : ChartCurrency.EUR;
-            alternatePriceText.setText(alternate.code + "  " + alternate.format(alternatePrice));
-        }
-        if (!Double.isNaN(change)) {
+        boolean showsEur = selectedCurrency == ChartCurrency.EUR;
+        ChartCurrency alternate = showsEur ? ChartCurrency.USD : ChartCurrency.EUR;
+        priceText.setText(selectedCurrency.format(showsEur ? eur : usd));
+        alternatePriceText.setText(
+                alternate.code + "  " + alternate.format(showsEur ? usd : eur));
+        if (Double.isNaN(change)) {
+            changeText.setText(getString(R.string.range_day) + "  —");
+            changeText.setTextColor(TEXT_MUTED);
+        } else {
             boolean positive = change >= 0;
             changeText.setText(getString(R.string.change_24_hours,
                     positive ? "▲" : "▼", Math.abs(change)));
             changeText.setTextColor(positive ? GREEN : RED);
             chartView.setDayChangePositive(positive);
         }
+        Coin ratioCoin = coinList.ratioCoin(selectedCoin);
+        ratioText.setVisibility(ratioCoin == null ? View.GONE : View.VISIBLE);
+        if (ratioCoin != null) {
+            ratioText.setText(ratioCoin.symbol + "/BTC  "
+                    + Numbers.format(snapshot.btcRatio(ratioCoin.id), Locale.getDefault()));
+        }
         renderFooter();
     }
 
     private void renderFooter() {
-        Quote quote = store.snapshot().quote(Coin.BITCOIN.id);
-        if (quote != null && footerText != null) {
+        Quote quote = store.snapshot().quote(selectedCoin.id);
+        if (quote != null) {
             String time = new SimpleDateFormat("HH:mm", Locale.getDefault())
                     .format(new Date(quote.updatedAt));
             footerText.setText(getString(R.string.updated_market_data, time));
