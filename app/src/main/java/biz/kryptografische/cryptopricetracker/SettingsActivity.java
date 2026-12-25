@@ -61,10 +61,12 @@ public final class SettingsActivity extends Activity {
         content.setOrientation(LinearLayout.VERTICAL);
         content.addView(buildHeader());
         content.addView(heading(R.string.settings_coins));
-        coinRows = card();
-        content.addView(coinRows);
-        content.addView(heading(R.string.settings_add_coin));
-        content.addView(buildSearch());
+        LinearLayout coinCard = card();
+        coinRows = new LinearLayout(this);
+        coinRows.setOrientation(LinearLayout.VERTICAL);
+        coinCard.addView(coinRows);
+        addSearch(coinCard);
+        content.addView(coinCard);
         content.addView(heading(R.string.settings_alerts));
         content.addView(buildAlerts());
         content.addView(heading(R.string.settings_currencies));
@@ -330,6 +332,8 @@ public final class SettingsActivity extends Activity {
         field.setTextColor(Ui.TEXT_PRIMARY);
         field.setTextSize(14);
         field.setBackground(null);
+        // Lines the text up with the rows above.
+        field.setPadding(0, 0, 0, 0);
         return field;
     }
 
@@ -347,8 +351,16 @@ public final class SettingsActivity extends Activity {
                 .hideSoftInputFromWindow(field.getWindowToken(), 0);
     }
 
-    private View buildSearch() {
-        LinearLayout card = card();
+    /** Last row of the coin list, set apart by a line. Results appear below it. */
+    private void addSearch(LinearLayout card) {
+        View line = new View(this);
+        line.setBackgroundColor(Ui.BORDER);
+        LinearLayout.LayoutParams lineParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 1));
+        // The card has less padding on this side.
+        lineParams.rightMargin = Ui.dp(this, 8);
+        card.addView(line, lineParams);
+
         LinearLayout row = Ui.row(this);
         searchField = inputField();
         searchField.setHint(R.string.search_hint);
@@ -365,7 +377,6 @@ public final class SettingsActivity extends Activity {
         searchResults = new LinearLayout(this);
         searchResults.setOrientation(LinearLayout.VERTICAL);
         card.addView(searchResults);
-        return card;
     }
 
     /** Searches on request only, because CoinGecko allows few requests per minute. */

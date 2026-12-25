@@ -41,7 +41,6 @@
     <string name="settings">Einstellungen</string>
     <string name="back">Zurück</string>
     <string name="settings_coins">COINS</string>
-    <string name="settings_add_coin">COIN HINZUFÜGEN</string>
     <string name="settings_currencies">WÄHRUNGEN</string>
     <string name="settings_interval">AKTUALISIERUNG IM HINTERGRUND</string>
     <string name="settings_interval_hint">Für Widgets und nur bei entsperrtem Handy. Mit einem Alarm auch bei gesperrtem Handy. Android kann Aktualisierungen später ausführen als geplant.</string>
@@ -69,7 +68,7 @@
     <string name="remove_coin">%1$s entfernen</string>
     <string name="add_coin">%1$s hinzufügen</string>
     <string name="search">Suchen</string>
-    <string name="search_hint">Name oder Kürzel</string>
+    <string name="search_hint">Coin hinzufügen …</string>
     <string name="search_running">Suche läuft …</string>
     <string name="search_empty">Keinen Coin gefunden</string>
     <string name="search_failed">Suche fehlgeschlagen. Versuche es in einer Minute erneut.</string>
