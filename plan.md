@@ -83,10 +83,17 @@ Nothing goes back upstream.
 - [ ] 6. Settings screen: coins and fetch interval
 - [ ] 7. Alerts and notifications
 
-## To check before step 3
+## Data sources (checked 2026-12-25)
 
-- CoinGecko: current rate limits and chart history without an API key
-- Source for LTC history over more than a year (candidate: Coinbase daily candles)
-- Behaviour for coins that Coinbase does not trade (no fallback, shorter charts)
-- Real data use per refresh. Estimate: 6-8 KB, at most about 20 MB per month at
-  a 15 min interval
+- CoinGecko without a key: about 5 requests per minute and IP, varying with
+  load. CoinGecko advises against scheduled polling without a key, so the
+  Coinbase fallback stays important.
+- One CoinGecko request for BTC and LTC in USD returns about 1.7 KB of JSON,
+  including 24h change and high/low. With connection overhead still an estimate
+  of 6-8 KB per refresh.
+- CoinGecko chart history without a key: 365 days works, "max" is refused (401).
+- Kraken weekly candles return LTC/USD back to October 2013 in one request, so
+  they are the candidate for "All". Coinbase daily candles also work, but only
+  300 per request.
+- Coins traded on neither Coinbase nor Kraken have no price fallback and at most
+  one year of chart history.
