@@ -2,7 +2,6 @@ package biz.kryptografische.cryptopricetracker;
 
 import android.app.Activity;
 import android.content.Context;
-import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -54,6 +53,7 @@ public final class MainActivity extends Activity {
     private ChartCurrency selectedCurrency = ChartCurrency.EUR;
     private CurrencyPreference currencyPreference = CurrencyPreference.BOTH;
 
+    private PriceStore store;
     private TextView priceText;
     private TextView marketPairText;
     private TextView alternatePriceText;
@@ -80,9 +80,8 @@ public final class MainActivity extends Activity {
             cache.put(currency, new EnumMap<>(ChartRange.class));
             loading.put(currency, EnumSet.noneOf(ChartRange.class));
         }
-        SharedPreferences prefs = getSharedPreferences(PriceUpdater.PREFS, Context.MODE_PRIVATE);
-        currencyPreference = CurrencyPreference.fromStored(
-                prefs.getString(PriceUpdater.CURRENCY_PREFERENCE, null));
+        store = new PriceStore(this);
+        currencyPreference = store.currencyPreference();
         if (currencyPreference == CurrencyPreference.USD) {
             selectedCurrency = ChartCurrency.USD;
         }
@@ -493,10 +492,7 @@ public final class MainActivity extends Activity {
 
     private void applyCurrencyPreference(CurrencyPreference preference) {
         currencyPreference = preference;
-        getSharedPreferences(PriceUpdater.PREFS, Context.MODE_PRIVATE)
-                .edit()
-                .putString(PriceUpdater.CURRENCY_PREFERENCE, preference.name())
-                .apply();
+        store.saveCurrencyPreference(preference);
         if (currencyPreferenceText != null) {
             currencyPreferenceText.setText(currencyPreferenceLabel());
         }
@@ -668,7 +664,7 @@ public final class MainActivity extends Activity {
         Context appContext = getApplicationContext();
         new Thread(() -> {
             try {
-                PriceUpdater.update(appContext);
+                PriceUpdater.update(appContext, false);
             } catch (Throwable ignored) {
                 // Cached prices and chart remain useful if the live refresh fails.
             }
@@ -679,14 +675,13 @@ public final class MainActivity extends Activity {
     }
 
     private void renderStoredPrice() {
-        SharedPreferences prefs = getSharedPreferences(PriceUpdater.PREFS, Context.MODE_PRIVATE);
-        double eur = readDouble(prefs, PriceUpdater.EUR);
-        double usd = readDouble(prefs, PriceUpdater.USD);
-        double changeEur = readDouble(prefs, PriceUpdater.CHANGE_EUR);
-        double changeUsd = readDouble(prefs, PriceUpdater.CHANGE_USD);
+        PriceSnapshot snapshot = store.snapshot();
+        Quote quote = snapshot.quote(Coin.BITCOIN.id);
+        double usd = quote == null ? Double.NaN : quote.usd;
+        double eur = usd * snapshot.eurPerUsd;
         double selectedPrice = selectedCurrency == ChartCurrency.EUR ? eur : usd;
         double alternatePrice = selectedCurrency == ChartCurrency.EUR ? usd : eur;
-        double change = selectedCurrency == ChartCurrency.EUR ? changeEur : changeUsd;
+        double change = quote == null ? Double.NaN : quote.changePercent;
         if (!Double.isNaN(selectedPrice)) {
             priceText.setText(selectedCurrency.format(selectedPrice));
         }
@@ -706,20 +701,11 @@ public final class MainActivity extends Activity {
     }
 
     private void renderFooter() {
-        SharedPreferences prefs = getSharedPreferences(PriceUpdater.PREFS, Context.MODE_PRIVATE);
-        long updatedAt = prefs.getLong(PriceUpdater.UPDATED_AT, 0L);
-        if (updatedAt > 0 && footerText != null) {
+        Quote quote = store.snapshot().quote(Coin.BITCOIN.id);
+        if (quote != null && footerText != null) {
             String time = new SimpleDateFormat("HH:mm", Locale.getDefault())
-                    .format(new Date(updatedAt));
+                    .format(new Date(quote.updatedAt));
             footerText.setText(getString(R.string.updated_market_data, time));
-        }
-    }
-
-    private static double readDouble(SharedPreferences prefs, String key) {
-        try {
-            return Double.parseDouble(prefs.getString(key, ""));
-        } catch (RuntimeException ignored) {
-            return Double.NaN;
         }
     }
 

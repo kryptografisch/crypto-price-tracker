@@ -41,7 +41,8 @@ final class WidgetScheduler {
                 request);
     }
 
-    static void scheduleNow(Context context) {
+    /** @param force fetch even if the stored prices are recent */
+    static void scheduleNow(Context context, boolean force) {
         Constraints constraints = new Constraints.Builder()
                 .setRequiredNetworkType(NetworkType.CONNECTED)
                 .build();
@@ -50,6 +51,7 @@ final class WidgetScheduler {
                 .setConstraints(constraints)
                 .setInputData(new Data.Builder()
                         .putBoolean(PriceUpdateWorker.KEY_RETRY_ON_FAILURE, false)
+                        .putBoolean(PriceUpdateWorker.KEY_FORCE, force)
                         .build())
                 .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
                 .build();

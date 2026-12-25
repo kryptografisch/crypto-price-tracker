@@ -5,7 +5,6 @@ import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -36,47 +35,35 @@ final class WidgetRenderer {
 
     static void renderCached(Context context, AppWidgetManager manager,
                              int[] ids, boolean refreshing) {
-        SharedPreferences prefs = context.getSharedPreferences(
-                PriceUpdater.PREFS, Context.MODE_PRIVATE);
-        boolean hasPrice = prefs.contains(PriceUpdater.EUR)
-                && prefs.contains(PriceUpdater.USD);
-        CurrencyPreference currencyPreference = CurrencyPreference.fromStored(
-                prefs.getString(PriceUpdater.CURRENCY_PREFERENCE, null));
+        PriceStore store = new PriceStore(context);
+        PriceSnapshot snapshot = store.snapshot();
+        Quote quote = snapshot.quote(Coin.BITCOIN.id);
+        CurrencyPreference currencyPreference = store.currencyPreference();
 
         for (int id : ids) {
             RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.bitcoin_widget);
             setClickActions(context, views);
             applyCurrencyVisibility(views, currencyPreference);
 
-            if (hasPrice) {
-                double eur = Double.parseDouble(prefs.getString(PriceUpdater.EUR, "0"));
-                double usd = Double.parseDouble(prefs.getString(PriceUpdater.USD, "0"));
-                double changeEur = Double.parseDouble(
-                        prefs.getString(PriceUpdater.CHANGE_EUR, "0"));
-                double changeUsd = Double.parseDouble(
-                        prefs.getString(PriceUpdater.CHANGE_USD, "0"));
-                double highEur = readDouble(prefs, PriceUpdater.HIGH_EUR);
-                double lowEur = readDouble(prefs, PriceUpdater.LOW_EUR);
-                double highUsd = readDouble(prefs, PriceUpdater.HIGH_USD);
-                double lowUsd = readDouble(prefs, PriceUpdater.LOW_USD);
-                long updatedAt = prefs.getLong(PriceUpdater.UPDATED_AT, 0L);
+            if (quote != null) {
+                double rate = snapshot.eurPerUsd;
+                int position = rangePosition(quote.usd, quote.highUsd, quote.lowUsd);
 
-                views.setTextViewText(R.id.price_eur, ChartCurrency.EUR.format(eur));
-                views.setTextViewText(R.id.price_usd, ChartCurrency.USD.format(usd));
-                setChange(views, currencyPreference == CurrencyPreference.USD
-                        ? changeUsd : changeEur);
+                views.setTextViewText(R.id.price_eur, ChartCurrency.EUR.format(quote.usd * rate));
+                views.setTextViewText(R.id.price_usd, ChartCurrency.USD.format(quote.usd));
+                setChange(views, quote.changePercent);
                 views.setTextViewText(R.id.range_eur,
-                        formatRange(context, highEur, lowEur));
+                        formatRange(context, quote.highUsd * rate, quote.lowUsd * rate));
                 views.setTextViewText(R.id.range_usd,
-                        formatRange(context, highUsd, lowUsd));
+                        formatRange(context, quote.highUsd, quote.lowUsd));
                 views.setImageViewBitmap(R.id.range_eur_meter,
-                        createRangeMeter(context, rangePosition(eur, highEur, lowEur), false));
+                        createRangeMeter(context, position, false));
                 views.setImageViewBitmap(R.id.range_usd_meter,
-                        createRangeMeter(context, rangePosition(usd, highUsd, lowUsd), true));
+                        createRangeMeter(context, position, true));
                 // Keep the last successful update time visible during refreshes.
                 // Some launchers otherwise retain the temporary ellipsis indefinitely.
-                views.setTextViewText(R.id.status, formatTime(updatedAt));
-                setFreshness(views, updatedAt);
+                views.setTextViewText(R.id.status, formatTime(quote.updatedAt));
+                setFreshness(views, quote.updatedAt);
             } else {
                 views.setTextViewText(R.id.price_eur, context.getString(R.string.empty_eur));
                 views.setTextViewText(R.id.price_usd, context.getString(R.string.empty_usd));
@@ -91,8 +78,8 @@ final class WidgetRenderer {
                         createRangeMeter(context, 0, false));
                 views.setImageViewBitmap(R.id.range_usd_meter,
                         createRangeMeter(context, 0, true));
-                boolean hasError = prefs.contains(PriceUpdater.LAST_ERROR);
-                String errorDetail = prefs.getString(PriceUpdater.LAST_ERROR, "");
+                String errorDetail = store.lastError();
+                boolean hasError = errorDetail != null;
                 views.setTextViewText(R.id.status, hasError
                         ? context.getString(R.string.widget_error_detail, errorDetail)
                         : context.getString(R.string.updating_short));
@@ -143,13 +130,14 @@ final class WidgetRenderer {
         int color = change > 0.005 ? POSITIVE : change < -0.005 ? NEGATIVE : NEUTRAL;
         views.setTextViewText(R.id.trend_marker, arrow);
         views.setTextColor(R.id.trend_marker, color);
-        views.setTextViewText(R.id.change_24h,
-                String.format(Locale.getDefault(), "%+.2f%%", change));
+        views.setTextViewText(R.id.change_24h, Double.isFinite(change)
+                ? String.format(Locale.getDefault(), "%+.2f%%", change) : "");
         views.setTextColor(R.id.change_24h, color);
     }
 
     private static int rangePosition(double current, double high, double low) {
-        if (high <= low) {
+        // Also true if high or low is NaN.
+        if (!(high > low)) {
             return 0;
         }
         double position = (current - low) / (high - low);
@@ -188,16 +176,15 @@ final class WidgetRenderer {
         views.setTextColor(R.id.freshness_dot, color);
     }
 
-    private static double readDouble(SharedPreferences prefs, String key) {
-        return Double.parseDouble(prefs.getString(key, "0"));
-    }
-
     private static String formatRange(Context context, double high, double low) {
         return context.getString(R.string.widget_range,
                 formatCompact(high), formatCompact(low));
     }
 
     private static String formatCompact(double value) {
+        if (!Double.isFinite(value)) {
+            return "—";
+        }
         if (value >= 1000.0) {
             return String.format(Locale.getDefault(), "%.1fk", value / 1000.0);
         }

@@ -2,26 +2,45 @@ package biz.kryptografische.cryptopricetracker;
 
 import org.junit.Test;
 
+import java.util.Map;
+
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 
 public class CoinGeckoResponseParserTest {
     @Test
-    public void parsesBothMarketsAndRanges() throws Exception {
-        String eur = "[{\"current_price\":66123.0,\"price_change_percentage_24h\":2.5," +
-                "\"high_24h\":67000.0,\"low_24h\":64000.0}]";
-        String usd = "[{\"current_price\":77123.0,\"price_change_percentage_24h\":2.7," +
-                "\"high_24h\":78000.0,\"low_24h\":74000.0}]";
+    public void parsesAllCoinsInOneResponse() throws Exception {
+        String json = "[{\"id\":\"bitcoin\",\"current_price\":77123.0,"
+                + "\"price_change_percentage_24h\":2.7,\"high_24h\":78000.0,\"low_24h\":74000.0},"
+                + "{\"id\":\"litecoin\",\"current_price\":41.88,"
+                + "\"price_change_percentage_24h\":-0.2,\"high_24h\":42.84,\"low_24h\":41.74}]";
 
-        PriceSnapshot result = CoinGeckoResponseParser.parseMarkets(eur, usd, 1234L);
+        Map<String, Quote> result = CoinGeckoResponseParser.parseMarkets(json, 1234L);
 
-        assertEquals(66123.0, result.eur, 0.001);
-        assertEquals(77123.0, result.usd, 0.001);
-        assertEquals(2.5, result.changeEur, 0.001);
-        assertEquals(2.7, result.changeUsd, 0.001);
-        assertEquals(67000.0, result.highEur, 0.001);
-        assertEquals(64000.0, result.lowEur, 0.001);
-        assertEquals(78000.0, result.highUsd, 0.001);
-        assertEquals(74000.0, result.lowUsd, 0.001);
-        assertEquals(1234L, result.updatedAt);
+        assertEquals(2, result.size());
+        assertEquals(77123.0, result.get("bitcoin").usd, 0.001);
+        Quote litecoin = result.get("litecoin");
+        assertEquals(41.88, litecoin.usd, 0.001);
+        assertEquals(-0.2, litecoin.changePercent, 0.001);
+        assertEquals(42.84, litecoin.highUsd, 0.001);
+        assertEquals(41.74, litecoin.lowUsd, 0.001);
+        assertEquals(1234L, litecoin.updatedAt);
+    }
+
+    @Test
+    public void toleratesMissingValuesOfObscureCoins() throws Exception {
+        String json = "[{\"id\":\"a\",\"current_price\":null},"
+                + "{\"id\":\"b\",\"current_price\":0.5,\"price_change_percentage_24h\":null}]";
+
+        Map<String, Quote> result = CoinGeckoResponseParser.parseMarkets(json, 1L);
+
+        assertEquals(1, result.size());
+        assertTrue(Double.isNaN(result.get("b").changePercent));
+        assertTrue(Double.isNaN(result.get("b").highUsd));
+    }
+
+    @Test(expected = IllegalStateException.class)
+    public void rejectsResponseWithoutPrices() throws Exception {
+        CoinGeckoResponseParser.parseMarkets("[]", 1L);
     }
 }

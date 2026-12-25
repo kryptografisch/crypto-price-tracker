@@ -15,7 +15,7 @@ public final class PackageReplacedReceiver extends BroadcastReceiver {
                 new ComponentName(context, BitcoinWidgetProvider.class));
         if (ids != null && ids.length > 0) {
             WidgetScheduler.schedulePeriodic(context);
-            WidgetScheduler.scheduleNow(context);
+            WidgetScheduler.scheduleNow(context, false);
         }
     }
 }

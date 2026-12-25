@@ -8,7 +8,7 @@ import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
-import java.util.Locale;
+import java.util.List;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
@@ -16,52 +16,37 @@ import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 final class PriceUpdater {
-    static final String PREFS = "prices";
-    static final String EUR = "eur";
-    static final String USD = "usd";
-    static final String CHANGE_EUR = "change_eur";
-    static final String CHANGE_USD = "change_usd";
-    static final String HIGH_EUR = "high_eur";
-    static final String LOW_EUR = "low_eur";
-    static final String HIGH_USD = "high_usd";
-    static final String LOW_USD = "low_usd";
-    static final String UPDATED_AT = "updated_at";
-    static final String LAST_ERROR = "last_error";
-    static final String CURRENCY_PREFERENCE = "currency_preference";
-
-    private static final String COINGECKO_MARKETS =
-            "https://api.coingecko.com/api/v3/coins/markets"
-                    + "?ids=bitcoin&price_change_percentage=24h&vs_currency=";
-    private static final String COINBASE_STATS =
-            "https://api.exchange.coinbase.com/products/BTC-%s/stats";
-    private static final long TOTAL_TIMEOUT_SECONDS = 12L;
+    private static final String USER_AGENT = "CryptoPriceTracker";
+    private static final long MIN_REFRESH_AGE_MS = 60_000L;
+    private static final long TOTAL_TIMEOUT_SECONDS = 25L;
     private static final AtomicBoolean UPDATE_IN_PROGRESS = new AtomicBoolean(false);
 
     private PriceUpdater() {}
 
-    static boolean update(Context context) {
+    /**
+     * Fetches prices unless the stored ones are less than a minute old.
+     *
+     * @param force fetch in any case, for a refresh requested by the user
+     */
+    static boolean update(Context context, boolean force) {
         if (!UPDATE_IN_PROGRESS.compareAndSet(false, true)) {
             // Another entry point is already fetching the same data.
             return true;
         }
-        FutureTask<PriceSnapshot> request = new FutureTask<>(PriceUpdater::fetch);
-        Thread requestThread = new Thread(request, "bitcoin-price-http");
-        requestThread.start();
+        FutureTask<PriceSnapshot> request = null;
+        PriceStore store = new PriceStore(context);
         try {
-            PriceSnapshot snapshot = request.get(TOTAL_TIMEOUT_SECONDS, TimeUnit.SECONDS);
-            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-                    .edit()
-                    .putString(EUR, Double.toString(snapshot.eur))
-                    .putString(USD, Double.toString(snapshot.usd))
-                    .putString(CHANGE_EUR, Double.toString(snapshot.changeEur))
-                    .putString(CHANGE_USD, Double.toString(snapshot.changeUsd))
-                    .putString(HIGH_EUR, Double.toString(snapshot.highEur))
-                    .putString(LOW_EUR, Double.toString(snapshot.lowEur))
-                    .putString(HIGH_USD, Double.toString(snapshot.highUsd))
-                    .putString(LOW_USD, Double.toString(snapshot.lowUsd))
-                    .putLong(UPDATED_AT, snapshot.updatedAt)
-                    .remove(LAST_ERROR)
-                    .apply();
+            List<Coin> coins = store.coins().coinsToFetch();
+            PriceSnapshot previous = store.snapshot();
+            long now = System.currentTimeMillis();
+            if (!force && previous.isFresh(coins, now, MIN_REFRESH_AGE_MS)) {
+                renderSafely(context);
+                return true;
+            }
+            request = new FutureTask<>(
+                    () -> new PriceFetcher(PriceUpdater::get).fetch(coins, previous, now));
+            new Thread(request, "price-http").start();
+            store.saveSnapshot(request.get(TOTAL_TIMEOUT_SECONDS, TimeUnit.SECONDS));
             renderSafely(context);
             return true;
         } catch (TimeoutException error) {
@@ -88,10 +73,7 @@ final class PriceUpdater {
     }
 
     private static void saveError(Context context, String errorName) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-                .edit()
-                .putString(LAST_ERROR, errorName)
-                .apply();
+        new PriceStore(context).saveError(errorName);
         renderSafely(context);
     }
 
@@ -103,31 +85,7 @@ final class PriceUpdater {
         }
     }
 
-    private static PriceSnapshot fetch() throws Exception {
-        Exception primaryError;
-        try {
-            return CoinGeckoResponseParser.parseMarkets(
-                    get(COINGECKO_MARKETS + "eur", "CryptoPriceTracker"),
-                    get(COINGECKO_MARKETS + "usd", "CryptoPriceTracker"),
-                    System.currentTimeMillis());
-        } catch (Exception error) {
-            primaryError = error;
-        }
-
-        try {
-            return CoinbaseResponseParser.parse(
-                    get(String.format(Locale.US, COINBASE_STATS, "EUR"),
-                            "CryptoPriceTracker"),
-                    get(String.format(Locale.US, COINBASE_STATS, "USD"),
-                            "CryptoPriceTracker"),
-                    System.currentTimeMillis());
-        } catch (Exception fallbackError) {
-            fallbackError.addSuppressed(primaryError);
-            throw fallbackError;
-        }
-    }
-
-    private static String get(String endpoint, String userAgent) throws Exception {
+    private static String get(String endpoint) throws Exception {
         HttpURLConnection connection = null;
         try {
             connection = (HttpURLConnection) new URL(endpoint).openConnection();
@@ -135,7 +93,7 @@ final class PriceUpdater {
             connection.setConnectTimeout(2_500);
             connection.setReadTimeout(2_500);
             connection.setRequestProperty("Accept", "application/json");
-            connection.setRequestProperty("User-Agent", userAgent);
+            connection.setRequestProperty("User-Agent", USER_AGENT);
 
             int status = connection.getResponseCode();
             if (status != HttpURLConnection.HTTP_OK) {

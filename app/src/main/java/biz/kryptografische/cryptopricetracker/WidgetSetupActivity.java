@@ -43,7 +43,7 @@ public final class WidgetSetupActivity extends Activity {
         new Thread(() -> {
             boolean success = false;
             try {
-                success = PriceUpdater.update(appContext);
+                success = PriceUpdater.update(appContext, false);
             } catch (Throwable error) {
                 PriceUpdater.recordUnexpectedError(appContext, error);
             }

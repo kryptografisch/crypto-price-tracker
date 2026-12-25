@@ -8,6 +8,7 @@ import androidx.work.WorkerParameters;
 
 public final class PriceUpdateWorker extends Worker {
     static final String KEY_RETRY_ON_FAILURE = "retry_on_failure";
+    static final String KEY_FORCE = "force";
 
     public PriceUpdateWorker(@NonNull Context appContext,
                              @NonNull WorkerParameters workerParams) {
@@ -18,7 +19,8 @@ public final class PriceUpdateWorker extends Worker {
     @Override
     public Result doWork() {
         try {
-            if (PriceUpdater.update(getApplicationContext())) {
+            boolean force = getInputData().getBoolean(KEY_FORCE, false);
+            if (PriceUpdater.update(getApplicationContext(), force)) {
                 return Result.success();
             }
             return retryOrFail();

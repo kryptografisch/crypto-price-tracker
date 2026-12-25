@@ -22,7 +22,7 @@ public final class BitcoinWidgetProvider extends AppWidgetProvider {
             // A launcher render failure must not prevent future updates.
         }
         WidgetScheduler.schedulePeriodic(context);
-        WidgetScheduler.scheduleNow(context);
+        WidgetScheduler.scheduleNow(context, false);
     }
 
     @Override
@@ -33,7 +33,7 @@ public final class BitcoinWidgetProvider extends AppWidgetProvider {
             } catch (RuntimeException ignored) {
                 // A launcher render failure must not prevent the refresh.
             }
-            WidgetScheduler.scheduleNow(context);
+            WidgetScheduler.scheduleNow(context, true);
             return;
         }
 
