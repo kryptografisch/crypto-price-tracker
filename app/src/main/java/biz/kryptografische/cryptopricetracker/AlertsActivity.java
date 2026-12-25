@@ -60,7 +60,7 @@ public final class AlertsActivity extends Activity {
         LinearLayout card = Ui.card(this);
         rows = Ui.column(this);
         card.addView(rows);
-        addRow = Ui.text(this, "", 14, Ui.ACCENT, Typeface.BOLD);
+        addRow = Ui.text(this, "", 14, Ui.TEXT_MUTED, Typeface.BOLD);
         addRow.setGravity(Gravity.CENTER_VERTICAL);
         addRow.setMinHeight(Ui.dp(this, 50));
         addRow.setOnClickListener(view -> showForm(form.getVisibility() != View.VISIBLE));
