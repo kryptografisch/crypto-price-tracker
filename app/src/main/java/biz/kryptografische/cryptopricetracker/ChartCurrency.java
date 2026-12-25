@@ -20,7 +20,10 @@ enum ChartCurrency {
     }
 
     String format(double value, Locale locale) {
-        String number = Numbers.format(value, locale);
+        return withSymbol(Numbers.format(value, locale), locale);
+    }
+
+    String withSymbol(String number, Locale locale) {
         boolean symbolAfterNumber = Locale.GERMAN.getLanguage().equals(locale.getLanguage());
         return symbolAfterNumber ? number + " " + symbol : symbol + number;
     }

@@ -78,6 +78,11 @@ Nothing goes back upstream.
   The settings screen says so.
 - Android 13+ needs the notification permission. Ask when the first alert is
   created.
+- A limit that is already reached when the alert is created waits for the next
+  crossing.
+- Removing a coin also removes its alerts.
+- Without a widget, background updates run only while there are alerts and
+  notifications are allowed.
 
 ## Steps
 
@@ -89,7 +94,7 @@ Nothing goes back upstream.
 - [x] 4. App: coin switch, ratio, chart per coin, chart cache
 - [x] 5. Widget: new layout, coin switching, refresh triggers
 - [x] 6. Settings screen: coins and fetch interval
-- [ ] 7. Alerts and notifications
+- [x] 7. Alerts and notifications
 
 ## Data sources (checked 2026-12-25)
 

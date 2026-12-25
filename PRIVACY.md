@@ -33,8 +33,12 @@ respective providers' privacy policies.
 
 ## Permissions
 
-The app requests no Android permissions beyond internet access and the
-standard widget/scheduling capabilities required for a home-screen widget.
+The app uses internet access and the standard scheduling capabilities required
+for background updates of widgets and alerts.
+
+It asks for permission to show notifications when you create your first alert.
+Alerts are stored and checked only on your phone. Without them the permission is
+not needed.
 
 ## Changes
 

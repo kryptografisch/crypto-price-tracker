@@ -39,8 +39,10 @@ final class PriceUpdater {
             request = new FutureTask<>(
                     () -> new PriceFetcher(PriceUpdater::get).fetch(coins, previous, now));
             new Thread(request, "price-http").start();
-            store.saveSnapshot(request.get(TOTAL_TIMEOUT_SECONDS, TimeUnit.SECONDS));
+            PriceSnapshot updated = request.get(TOTAL_TIMEOUT_SECONDS, TimeUnit.SECONDS);
+            store.saveSnapshot(updated);
             renderSafely(context);
+            AlertNotifier.check(context, updated);
             return true;
         } catch (TimeoutException error) {
             request.cancel(true);

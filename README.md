@@ -3,7 +3,7 @@
 A small Android app and home screen widget for crypto prices. No ads, no
 account, no tracking.
 
-> **Status:** early development. The planned features below are not built yet.
+> **Status:** early development, no release yet.
 
 ## Features
 
@@ -13,16 +13,14 @@ account, no tracking.
 - Charts from 1 hour to all time
 - Home screen widget with price, ratio, 24-hour change and 24-hour high/low; tap
   the coin for the next one, the price to refresh, anything else to open the app
-- Background updates every 15 minutes to 3 hours while the phone is in use, when
-  Android allows it
+- Local notifications when a USD price or a ratio to BTC reaches a limit
+- Background updates every 15 minutes to 3 hours, when Android allows it. Without
+  alerts only while the phone is in use
 - English and German
 - Android 8.0 or newer
 
-## Planned
-
-- Notifications when a price or ratio crosses a threshold
-
-See [plan.md](plan.md) for details.
+Alerts are checked when prices are updated, so they can be late and miss short
+spikes. See [plan.md](plan.md) for the decisions behind the app.
 
 ## Build
 

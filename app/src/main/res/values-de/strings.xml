@@ -44,7 +44,20 @@
     <string name="settings_add_coin">COIN HINZUFÜGEN</string>
     <string name="settings_currencies">WÄHRUNGEN</string>
     <string name="settings_interval">AKTUALISIERUNG IM HINTERGRUND</string>
-    <string name="settings_interval_hint">Für Widgets und nur bei entsperrtem Handy. Android kann Aktualisierungen später ausführen als geplant.</string>
+    <string name="settings_interval_hint">Für Widgets und nur bei entsperrtem Handy. Mit einem Alarm auch bei gesperrtem Handy. Android kann Aktualisierungen später ausführen als geplant.</string>
+    <string name="settings_alerts">ALARME</string>
+    <string name="alerts_hint">Du bekommst jedes Mal eine Benachrichtigung, wenn ein Wert seine Grenze erreicht. Geprüft wird nur, wenn Kurse aktualisiert werden, kurze Ausschläge können also fehlen. Solange du das Handy nicht benutzt, kann Android die Prüfung stark verzögern.</string>
+    <string name="alerts_blocked">Benachrichtigungen sind ausgeschaltet, Alarme funktionieren daher nicht. Tippe hier, um das zu ändern.</string>
+    <string name="alert_channel">Kursalarme</string>
+    <string name="alert_above">%1$s über %2$s</string>
+    <string name="alert_below">%1$s unter %2$s</string>
+    <string name="alert_value">Jetzt %1$s</string>
+    <string name="alert_reached">%1$s · Grenze erreicht</string>
+    <string name="alert_choice_above">Über</string>
+    <string name="alert_choice_below">Unter</string>
+    <string name="alert_limit_hint">Grenze, zum Beispiel %1$s</string>
+    <string name="alert_invalid">Gib eine Zahl über null ein</string>
+    <string name="alert_add">Hinzufügen</string>
     <string-array name="interval_labels">
         <item>15 Min</item>
         <item>30 Min</item>

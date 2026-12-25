@@ -23,8 +23,9 @@ public final class PriceUpdateWorker extends Worker {
     public Result doWork() {
         boolean periodic = getInputData().getBoolean(KEY_PERIODIC, false);
         try {
-            if (periodic && !isPhoneInUse()) {
-                // Nobody can see the prices now, so save the data.
+            if (periodic && !isPhoneInUse()
+                    && !AlertNotifier.isActive(getApplicationContext())) {
+                // Nobody can see the prices or waits for an alert, so save the data.
                 return Result.success();
             }
             boolean force = getInputData().getBoolean(KEY_FORCE, false);

@@ -3,10 +3,14 @@ package biz.kryptografische.cryptopricetracker;
 import android.content.Context;
 import android.content.SharedPreferences;
 
-/** Persists coins, prices and display settings. */
+import java.util.function.UnaryOperator;
+
+/** Persists coins, alerts, prices and display settings. */
 final class PriceStore {
     private static final String PREFS = "prices";
     private static final String COINS = "coins";
+    private static final String ALERTS = "alerts";
+    private static final Object ALERTS_LOCK = new Object();
     private static final String SNAPSHOT = "snapshot";
     private static final String LAST_ERROR = "last_error";
     private static final String CURRENCY_PREFERENCE = "currency_preference";
@@ -31,6 +35,17 @@ final class PriceStore {
 
     void saveCoins(CoinList coins) {
         prefs.edit().putString(COINS, coins.toJson()).apply();
+    }
+
+    AlertList alerts() {
+        return AlertList.fromJson(prefs.getString(ALERTS, null));
+    }
+
+    /** Locked, because the settings and a background update can change alerts at once. */
+    void changeAlerts(UnaryOperator<AlertList> change) {
+        synchronized (ALERTS_LOCK) {
+            prefs.edit().putString(ALERTS, change.apply(alerts()).toJson()).apply();
+        }
     }
 
     int intervalMinutes() {

@@ -58,7 +58,8 @@ public final class BitcoinWidgetProvider extends AppWidgetProvider {
 
     @Override
     public void onDisabled(Context context) {
-        WidgetScheduler.cancelPeriodic(context);
+        // Keeps running if there are alerts.
+        WidgetScheduler.updatePeriodic(context);
     }
 
     private static void render(Context context, AppWidgetManager manager, int[] ids,

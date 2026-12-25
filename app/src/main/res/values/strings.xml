@@ -47,7 +47,20 @@
     <string name="settings_add_coin">ADD A COIN</string>
     <string name="settings_currencies">CURRENCIES</string>
     <string name="settings_interval">BACKGROUND UPDATES</string>
-    <string name="settings_interval_hint">For widgets, and only while the phone is unlocked. Android may run updates later than planned.</string>
+    <string name="settings_interval_hint">For widgets, and only while the phone is unlocked. With an alert, also while it is locked. Android may run updates later than planned.</string>
+    <string name="settings_alerts">ALERTS</string>
+    <string name="alerts_hint">You get one notification each time a value reaches its limit. Values are only checked when prices are updated, so short spikes can be missed. While the phone is not being used, Android can delay checks a lot.</string>
+    <string name="alerts_blocked">Notifications are turned off, so alerts do not work. Tap to change this.</string>
+    <string name="alert_channel">Price alerts</string>
+    <string name="alert_above">%1$s above %2$s</string>
+    <string name="alert_below">%1$s below %2$s</string>
+    <string name="alert_value">Now %1$s</string>
+    <string name="alert_reached">%1$s · limit reached</string>
+    <string name="alert_choice_above">Above</string>
+    <string name="alert_choice_below">Below</string>
+    <string name="alert_limit_hint">Limit, for example %1$s</string>
+    <string name="alert_invalid">Enter a number above zero</string>
+    <string name="alert_add">Add</string>
     <string-array name="interval_labels">
         <item>15 min</item>
         <item>30 min</item>

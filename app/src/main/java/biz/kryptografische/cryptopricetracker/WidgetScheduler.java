@@ -3,6 +3,7 @@ package biz.kryptografische.cryptopricetracker;
 import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
 import android.content.Context;
+import android.os.Build;
 
 import androidx.work.Constraints;
 import androidx.work.Data;
@@ -22,11 +23,11 @@ final class WidgetScheduler {
 
     private WidgetScheduler() {}
 
-    /** Applies the current settings. Without a widget nobody needs background updates. */
+    /** Applies the current settings. Only widgets and alerts need background updates. */
     static void updatePeriodic(Context context) {
         int[] widgets = AppWidgetManager.getInstance(context).getAppWidgetIds(
                 new ComponentName(context, BitcoinWidgetProvider.class));
-        if (widgets.length > 0) {
+        if (widgets.length > 0 || AlertNotifier.isActive(context)) {
             schedulePeriodic(context);
         } else {
             cancelPeriodic(context);
@@ -58,22 +59,24 @@ final class WidgetScheduler {
         Constraints constraints = new Constraints.Builder()
                 .setRequiredNetworkType(NetworkType.CONNECTED)
                 .build();
-        OneTimeWorkRequest request = new OneTimeWorkRequest.Builder(
+        OneTimeWorkRequest.Builder builder = new OneTimeWorkRequest.Builder(
                 PriceUpdateWorker.class)
                 .setConstraints(constraints)
                 .setInputData(new Data.Builder()
                         .putBoolean(PriceUpdateWorker.KEY_FORCE, force)
-                        .build())
-                .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
-                .build();
+                        .build());
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            // Before Android 12 this would need a foreground service with a notification.
+            builder.setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST);
+        }
 
         WorkManager.getInstance(context.getApplicationContext()).enqueueUniqueWork(
                 IMMEDIATE_WORK_NAME,
                 ExistingWorkPolicy.REPLACE,
-                request);
+                builder.build());
     }
 
-    static void cancelPeriodic(Context context) {
+    private static void cancelPeriodic(Context context) {
         WorkManager workManager = WorkManager.getInstance(context.getApplicationContext());
         workManager.cancelUniqueWork(PERIODIC_WORK_NAME);
         workManager.cancelUniqueWork(IMMEDIATE_WORK_NAME);
