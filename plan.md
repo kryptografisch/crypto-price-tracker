@@ -42,7 +42,8 @@ Nothing goes back upstream.
   logo, or the ticker symbol until it is loaded. CoinGecko's Litecoin logo is grey,
   so the sign is kept in blue.
 - The logo address is part of the price response. Each logo is downloaded once
-  (8-21 KB for the two checked) and kept in the cache.
+  (8-21 KB for the two checked), kept in the cache and never updated. Removing
+  the coin deletes it, so adding the coin again gets the current logo.
 - Well-known coins have their own colour, all others a neutral one.
 
 ### Widget

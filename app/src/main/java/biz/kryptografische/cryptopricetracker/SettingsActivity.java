@@ -96,7 +96,10 @@ public final class SettingsActivity extends Activity {
                     () -> saveCoins(store.coins().withMoved(coin.id, 1)));
             Ui.addAction(row, "✕", getString(R.string.remove_coin, coin.name),
                     list.coins.size() > 1,
-                    () -> saveCoins(store.coins().withRemoved(coin.id)));
+                    () -> {
+                        saveCoins(store.coins().withRemoved(coin.id));
+                        CoinLogos.delete(this, coin);
+                    });
             coinRows.addView(row);
         }
     }

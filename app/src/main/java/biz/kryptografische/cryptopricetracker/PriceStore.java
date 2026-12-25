@@ -13,7 +13,7 @@ final class PriceStore {
     private static final Object ALERTS_LOCK = new Object();
     private static final String SNAPSHOT = "snapshot";
     private static final String LOGOS_CHANGED = "logos_changed";
-    private static final String CURRENCY_PREFERENCE ="currency_preference";
+    private static final String CURRENCY_PREFERENCE = "currency_preference";
 
     /** Android runs periodic work at most every 15 minutes. */
     static final Integer[] INTERVALS_MINUTES = {15, 30, 60, 180};

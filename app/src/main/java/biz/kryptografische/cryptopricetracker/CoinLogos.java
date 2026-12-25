@@ -55,6 +55,11 @@ final class CoinLogos {
         return changed;
     }
 
+    /** For a removed coin. Adding it again downloads the current logo. */
+    static void delete(Context context, Coin coin) {
+        file(context, coin).delete();
+    }
+
     /** A light disc keeps dark logos visible on the dark background. */
     private static Bitmap onDisc(Bitmap logo) {
         Bitmap result = Bitmap.createBitmap(SIZE_PX, SIZE_PX, Bitmap.Config.ARGB_8888);
